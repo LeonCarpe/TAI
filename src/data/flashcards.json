@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fc1",
+    "category": "Leyes y Plazos",
+    "front": "Plazo general de resolución y notificación en procedimiento administrativo (Ley 39/2015, Art. 21.3)",
+    "back": "3 meses (salvo que la norma reguladora del procedimiento fije uno distinto que no podrá exceder de 6 meses salvo norma con rango de Ley o Derecho UE)."
+  },
+  {
+    "id": "fc2",
+    "category": "Leyes y Plazos",
+    "front": "Recurso de Alzada: Plazo de interposición (Ley 39/2015, Art. 122.1)",
+    "back": "1 mes si el acto es expreso. En cualquier momento a partir del día siguiente si es presunto (silencio administrativo)."
+  },
+  {
+    "id": "fc3",
+    "category": "Redes y Protocolos",
+    "front": "Puertos estándar TCP/UDP de correo",
+    "back": "SMTP: 25 (o 587 con submission)\nPOP3: 110 (o 995 SSL/TLS)\nIMAP: 143 (o 993 SSL/TLS)"
+  },
+  {
+    "id": "fc4",
+    "category": "Comandos Linux",
+    "front": "Comando para ver la versión del Kernel de Linux",
+    "back": "`uname -r`"
+  },
+  {
+    "id": "fc5",
+    "category": "Comandos Linux",
+    "front": "Comando Linux para reparar errores en sistema de ficheros de forma automática",
+    "back": "`fsck -y /dev/sdXX` o `e2fsck`"
+  },
+  {
+    "id": "fc6",
+    "category": "Bases de Datos & SQL",
+    "front": "Diferencia entre `DELETE` y `TRUNCATE` en SQL",
+    "back": "`DELETE` es DML, borra filas una a una (admite WHERE y rollback en transacción).\n`TRUNCATE` es DDL, elimina todo el contenido y reinicia autoincrementales de forma muy rápida (no admite WHERE)."
+  },
+  {
+    "id": "fc7",
+    "category": "Seguridad & Criptografía",
+    "front": "Principios del Esquema Nacional de Seguridad (ENS - RD 311/2022)",
+    "back": "1. Seguridad integral\n2. Gestión de riesgos\n3. Prevención, reacción y recuperación\n4. Líneas de defensa\n5. Vigilancia continua\n6. Reevaluación periódica\n7. Diferenciación de responsabilidades"
+  },
+  {
+    "id": "fc8",
+    "category": "Comandos Windows",
+    "front": "Comando Windows para reparar archivos de sistema dañados",
+    "back": "`sfc /scannow`"
+  },
+  {
+    "id": "fc9",
+    "category": "Redes y Protocolos",
+    "front": "Diferencia de puertos entre FTPS y SFTP",
+    "back": "FTPS: usa FTP tradicional (puerto 21 control + puerto de datos) con SSL/TLS.\nSFTP: usa SSH en el puerto 22 para todo el canal."
+  },
+  {
+    "id": "fc10",
+    "category": "Constitución Española",
+    "front": "Mayoría para aprobación de Ley Orgánica (Art. 81.2 CE)",
+    "back": "Mayoría absoluta del Congreso, en una votación final sobre el conjunto del proyecto."
+  }
+]
