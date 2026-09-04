@@ -14,8 +14,8 @@ import {
   Zap, 
   Database, 
   Network, 
-  FileText,
-  Flame
+  Flame,
+  ChevronRight
 } from 'lucide-react';
 import topicsData from '@/data/topics.json';
 import questionsData from '@/data/questions.json';
@@ -28,7 +28,6 @@ export default function Home() {
   });
 
   useEffect(() => {
-    // Load local storage progress
     const savedProgress = localStorage.getItem('tai_completed_topics');
     const savedTests = localStorage.getItem('tai_test_history');
     
@@ -62,9 +61,7 @@ export default function Home() {
     {
       id: 'Bloque I',
       title: 'Bloque I: Organización del Estado y Administración Pública',
-      description: 'Constitución, TREBEP, Ley 39/2015, Transparencia, LOPD, ENS y ENI.',
-      color: 'from-amber-500/20 to-orange-500/20 border-amber-500/30',
-      iconColor: 'text-amber-400',
+      description: 'Constitución Española, TREBEP, Ley 39/2015, Transparencia, LOPD, ENS y ENI.',
       icon: ShieldCheck,
       count: topicsData.filter(t => t.block === 'Bloque I').length
     },
@@ -72,8 +69,6 @@ export default function Home() {
       id: 'Bloque II',
       title: 'Bloque II: Tecnología Básica y Sistemas Operativos',
       description: 'Informática básica, Periféricos, Estructuras de Datos, Windows y Linux.',
-      color: 'from-blue-500/20 to-cyan-500/20 border-blue-500/30',
-      iconColor: 'text-blue-400',
       icon: Zap,
       count: topicsData.filter(t => t.block === 'Bloque II').length
     },
@@ -81,17 +76,13 @@ export default function Home() {
       id: 'Bloque III',
       title: 'Bloque III: Desarrollo de Sistemas',
       description: 'BBDD, SQL, POO, UML, Java EE, .NET, Web, Accesibilidad y Git.',
-      color: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30',
-      iconColor: 'text-emerald-400',
       icon: Database,
       count: topicsData.filter(t => t.block === 'Bloque III').length
     },
     {
       id: 'Bloque IV',
       title: 'Bloque IV: Sistemas, Redes y Seguridad',
-      description: 'Admin SO, BBDD, Correo, Contenedores (Docker), TCP/IP, VPN y Seguridad.',
-      color: 'from-purple-500/20 to-indigo-500/20 border-purple-500/30',
-      iconColor: 'text-purple-400',
+      description: 'Administración SO, BBDD, Correo, Contenedores Docker, TCP/IP, VPN y Seguridad.',
       icon: Network,
       count: topicsData.filter(t => t.block === 'Bloque IV').length
     }
@@ -99,36 +90,36 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900/60 via-slate-900/80 to-purple-900/60 border border-indigo-500/30 p-6 md:p-10 backdrop-blur-xl">
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-            <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
-            <span>Convocatoria AGE TAI 2026 · App Progresiva</span>
+      {/* Hero Inset Group Header */}
+      <div className="system-card p-8 md:p-10 rounded-3xl space-y-6">
+        <div className="max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-semibold">
+            <Flame className="w-4 h-4 text-[#ff9500]" />
+            <span>Oposición TAI AGE 2026</span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            Preparación Integral para el Examen <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-emerald-400 bg-clip-text text-transparent">TAI AGE</span>
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-[#1c1c1e] leading-tight">
+            Estudio y Simuladores para <span className="text-[#007aff]">TAI AGE</span>
           </h1>
 
-          <p className="text-slate-300 text-sm md:text-base leading-relaxed">
-            Temario completo en Markdown, banco de más de <strong className="text-indigo-300">{totalQuestions.toLocaleString()} preguntas reales</strong> explicadas, simulacros oficiales con temporizador y tarjetas de memoria offline.
+          <p className="text-zinc-600 text-sm md:text-base leading-relaxed font-normal">
+            Acceso a todo el temario en Markdown, banco de más de <strong className="text-[#1c1c1e] font-semibold">{totalQuestions.toLocaleString()} preguntas reales</strong> explicadas, simulacros oficiales con temporizador y tarjetas de memoria.
           </p>
 
-          <div className="pt-2 flex flex-wrap gap-4">
+          <div className="pt-2 flex flex-wrap gap-3">
             <Link
               href="/examenes?mode=simulacro"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition-all hover:scale-105"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#007aff] hover:bg-[#0062cc] text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all duration-150 active:scale-[0.98]"
             >
-              <CheckSquare className="w-5 h-5" />
-              Iniciar Simulacro Oficial (100 min)
+              <CheckSquare className="w-4 h-4" />
+              <span>Iniciar Simulacro Oficial (100 min)</span>
             </Link>
             <Link
               href="/temario"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-200 font-semibold text-sm transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black/[0.05] hover:bg-black/[0.08] text-[#1c1c1e] font-semibold text-xs uppercase tracking-wider transition-all duration-150"
             >
-              <BookOpen className="w-5 h-5 text-indigo-400" />
-              Explorar Temario ({totalTopics} Temas)
+              <BookOpen className="w-4 h-4 text-[#007aff]" />
+              <span>Explorar Temario ({totalTopics} Temas)</span>
             </Link>
           </div>
         </div>
@@ -136,148 +127,148 @@ export default function Home() {
 
       {/* Quick Statistics Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-card p-5 rounded-2xl border border-slate-800/80 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-            <BookOpen className="w-6 h-6" />
+        <div className="system-card p-5 rounded-2xl flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-black/[0.04] flex items-center justify-center text-[#007aff]">
+            <BookOpen className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-extrabold text-white">{stats.completedTopics} / {totalTopics}</div>
-            <div className="text-xs text-slate-400">Temas Completados</div>
+            <div className="text-xl font-bold text-[#1c1c1e]">{stats.completedTopics} / {totalTopics}</div>
+            <div className="text-xs text-zinc-500">Temas Completados</div>
           </div>
         </div>
 
-        <div className="glass-card p-5 rounded-2xl border border-slate-800/80 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-            <Trophy className="w-6 h-6" />
+        <div className="system-card p-5 rounded-2xl flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-black/[0.04] flex items-center justify-center text-[#007aff]">
+            <Trophy className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-extrabold text-white">{totalQuestions.toLocaleString()}</div>
-            <div className="text-xs text-slate-400">Preguntas Disponibles</div>
+            <div className="text-xl font-bold text-[#1c1c1e]">{totalQuestions.toLocaleString()}</div>
+            <div className="text-xs text-zinc-500">Preguntas de Test</div>
           </div>
         </div>
 
-        <div className="glass-card p-5 rounded-2xl border border-slate-800/80 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <CheckSquare className="w-6 h-6" />
+        <div className="system-card p-5 rounded-2xl flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-black/[0.04] flex items-center justify-center text-[#34c759]">
+            <CheckSquare className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-extrabold text-white">{stats.testsTaken}</div>
-            <div className="text-xs text-slate-400">Tests Realizados</div>
+            <div className="text-xl font-bold text-[#1c1c1e]">{stats.testsTaken}</div>
+            <div className="text-xs text-zinc-500">Tests Realizados</div>
           </div>
         </div>
 
-        <div className="glass-card p-5 rounded-2xl border border-slate-800/80 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-            <Clock className="w-6 h-6" />
+        <div className="system-card p-5 rounded-2xl flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-black/[0.04] flex items-center justify-center text-[#ff9500]">
+            <Clock className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-extrabold text-white">{stats.averageScore}%</div>
-            <div className="text-xs text-slate-400">Promedio de Acierto</div>
+            <div className="text-xl font-bold text-[#1c1c1e]">{stats.averageScore}%</div>
+            <div className="text-xs text-zinc-500">Promedio de Acierto</div>
           </div>
         </div>
       </div>
 
       {/* Main Action Modules Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Link href="/temario" className="glass-card p-6 rounded-3xl border flex flex-col justify-between group">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link href="/temario" className="system-card p-6 rounded-2xl flex flex-col justify-between group">
           <div className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
-              <BookOpen className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-[#007aff]/10 flex items-center justify-center text-[#007aff]">
+              <BookOpen className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">Temario Completo</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              64 temas estructurados con navegación limpia, estimador de lectura e índice de contenidos.
+            <h3 className="text-base font-bold text-[#1c1c1e] group-hover:text-[#007aff] transition-colors">Temario Completo</h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              64 temas limpios en Markdown con índice de contenidos y tiempo de lectura.
             </p>
           </div>
-          <div className="pt-4 flex items-center text-xs font-semibold text-indigo-400 group-hover:translate-x-1 transition-transform">
-            <span>Ver temas</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
+          <div className="pt-4 flex items-center text-xs font-semibold text-[#007aff]">
+            <span>Explorar temas</span>
+            <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
 
-        <Link href="/examenes" className="glass-card p-6 rounded-3xl border flex flex-col justify-between group">
+        <Link href="/examenes" className="system-card p-6 rounded-2xl flex flex-col justify-between group">
           <div className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
-              <CheckSquare className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-[#007aff]/10 flex items-center justify-center text-[#007aff]">
+              <CheckSquare className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition-colors">Simuladores & Test</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Exámenes oficiales, test por temas, cuaderno de errores y corrección instantánea explicada.
+            <h3 className="text-base font-bold text-[#1c1c1e] group-hover:text-[#007aff] transition-colors">Simuladores & Test</h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Exámenes oficiales, test por temas, cuaderno de errores y corrección justificada.
             </p>
           </div>
-          <div className="pt-4 flex items-center text-xs font-semibold text-purple-400 group-hover:translate-x-1 transition-transform">
+          <div className="pt-4 flex items-center text-xs font-semibold text-[#007aff]">
             <span>Hacer un test</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
+            <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
 
-        <Link href="/esquemas" className="glass-card p-6 rounded-3xl border flex flex-col justify-between group">
+        <Link href="/esquemas" className="system-card p-6 rounded-2xl flex flex-col justify-between group">
           <div className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
-              <Layers className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-[#007aff]/10 flex items-center justify-center text-[#007aff]">
+              <Layers className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">Esquemas Gráficos</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Diagramas de arquitectura, modelos TCP/IP vs OSI, esquemas de datos y resúmenes visuales.
+            <h3 className="text-base font-bold text-[#1c1c1e] group-hover:text-[#007aff] transition-colors">Esquemas Gráficos</h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Diagramas de arquitectura, modelos OSI/TCP-IP, tablas BBDD y esquemas.
             </p>
           </div>
-          <div className="pt-4 flex items-center text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
+          <div className="pt-4 flex items-center text-xs font-semibold text-[#007aff]">
             <span>Ver esquemas</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
+            <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
 
-        <Link href="/flashcards" className="glass-card p-6 rounded-3xl border flex flex-col justify-between group">
+        <Link href="/flashcards" className="system-card p-6 rounded-2xl flex flex-col justify-between group">
           <div className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
-              <Sparkles className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-[#007aff]/10 flex items-center justify-center text-[#007aff]">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-white group-hover:text-amber-300 transition-colors">Flashcards Memoria</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Repaso espaciado para memorizar plazos legales, comandos Linux/Windows, SQL y puertos.
+            <h3 className="text-base font-bold text-[#1c1c1e] group-hover:text-[#007aff] transition-colors">Flashcards Memoria</h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Repaso espaciado para memorizar plazos legales, comandos Linux/Windows y puertos.
             </p>
           </div>
-          <div className="pt-4 flex items-center text-xs font-semibold text-amber-400 group-hover:translate-x-1 transition-transform">
+          <div className="pt-4 flex items-center text-xs font-semibold text-[#007aff]">
             <span>Repasar tarjetas</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
+            <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" />
           </div>
         </Link>
       </div>
 
       {/* Blocks Section */}
       <div className="space-y-4 pt-4">
-        <h2 className="text-2xl font-bold text-white tracking-tight">Bloques Oficiales del Programa</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <h2 className="text-xl font-bold text-[#1c1c1e] tracking-tight">Bloques del Programa Oficial</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {blocks.map((b) => {
             const Icon = b.icon;
             return (
               <div
                 key={b.id}
-                className={`p-6 rounded-3xl bg-gradient-to-br ${b.color} backdrop-blur-lg flex flex-col justify-between space-y-4`}
+                className="p-6 rounded-2xl system-card flex flex-col justify-between space-y-4"
               >
                 <div className="flex items-start justify-between">
                   <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/60 text-xs font-semibold text-slate-200">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-black/[0.05] text-[10px] font-semibold text-zinc-600 tracking-wider uppercase">
                       {b.count} Temas
-                    </div>
-                    <h3 className="text-lg font-bold text-white leading-snug">{b.title}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{b.description}</p>
+                    </span>
+                    <h3 className="text-base font-bold text-[#1c1c1e] leading-snug">{b.title}</h3>
+                    <p className="text-xs text-zinc-500 leading-relaxed">{b.description}</p>
                   </div>
-                  <div className={`p-3 rounded-2xl bg-slate-900/60 ${b.iconColor}`}>
-                    <Icon className="w-6 h-6" />
+                  <div className="p-3 rounded-xl bg-black/[0.04] text-[#007aff]">
+                    <Icon className="w-5 h-5" />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 pt-2">
                   <Link
                     href={`/temario?block=${encodeURIComponent(b.id)}`}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold text-center border border-slate-700/60 transition-colors"
+                    className="flex-1 py-2 px-3 rounded-xl bg-black/[0.05] hover:bg-black/[0.08] text-[#1c1c1e] text-xs font-semibold text-center transition-colors"
                   >
                     Estudiar Bloque
                   </Link>
                   <Link
                     href={`/examenes?block=${encodeURIComponent(b.id)}`}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 text-white text-xs font-semibold text-center transition-colors"
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#007aff] hover:bg-[#0062cc] text-white text-xs font-semibold text-center transition-colors shadow-sm"
                   >
                     Hacer Test
                   </Link>

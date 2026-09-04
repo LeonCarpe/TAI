@@ -1,0 +1,170 @@
+'use client';
+
+import React, { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Copy, Check, Info, AlertCircle, Code, FileText, ChevronDown, ChevronUp } from 'lucide-react';
+
+interface NativeTopicRendererProps {
+  content: string;
+}
+
+function CodeBlock({ children, className }: { children: any; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const match = /language-(\w+)/.exec(className || '');
+  const lang = match ? match[1] : 'code';
+  const codeString = String(children).replace(/\n$/, '');
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(codeString);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="my-4 rounded-xl border border-black/[0.08] overflow-hidden bg-[#1c1c1e] shadow-sm">
+      <div className="flex items-center justify-between px-4 py-2 bg-[#2c2c2e] border-b border-white/10 text-xs text-zinc-300 font-mono">
+        <span className="flex items-center gap-1.5 uppercase font-semibold text-[10px] tracking-wider text-zinc-400">
+          <Code className="w-3.5 h-3.5 text-[#007aff]" />
+          {lang}
+        </span>
+        <button
+          onClick={copyToClipboard}
+          className="flex items-center gap-1 hover:text-white transition-colors text-[11px]"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-[#34c759]" /> Copiado
+            </>
+          ) : (
+            <>
+              <Copy className="w-3.5 h-3.5 text-zinc-400" /> Copiar
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="p-4 text-xs font-mono text-zinc-100 overflow-x-auto leading-relaxed">
+        <code>{codeString}</code>
+      </pre>
+    </div>
+  );
+}
+
+export default function NativeTopicRenderer({ content }: NativeTopicRendererProps) {
+  return (
+    <div className="space-y-6">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          // Main headings become native cards
+          h1: ({ children }) => (
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#1c1c1e] tracking-tight border-b border-black/[0.08] pb-3 mb-6 mt-2">
+              {children}
+            </h1>
+          ),
+          h2: ({ children }) => (
+            <div className="pt-6 pb-2 border-b border-black/[0.06] mb-4 flex items-center gap-2">
+              <div className="w-1.5 h-5 rounded-full bg-[#007aff]" />
+              <h2 className="text-xl font-bold text-[#1c1c1e] tracking-tight">
+                {children}
+              </h2>
+            </div>
+          ),
+          h3: ({ children }) => (
+            <h3 className="text-base font-bold text-[#1c1c1e] tracking-tight mt-6 mb-3 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+              {children}
+            </h3>
+          ),
+          p: ({ children }) => (
+            <p className="text-sm text-zinc-700 leading-relaxed my-3 font-normal">
+              {children}
+            </p>
+          ),
+          blockquote: ({ children }) => (
+            <div className="my-4 p-4 rounded-2xl bg-[#007aff]/5 border border-[#007aff]/20 flex items-start gap-3">
+              <Info className="w-5 h-5 text-[#007aff] shrink-0 mt-0.5" />
+              <div className="text-xs text-zinc-700 leading-relaxed font-medium">
+                {children}
+              </div>
+            </div>
+          ),
+          ul: ({ children }) => (
+            <ul className="my-3 space-y-2 pl-1">
+              {children}
+            </ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="my-3 space-y-2 pl-1 list-decimal list-inside text-sm text-zinc-700">
+              {children}
+            </ol>
+          ),
+          li: ({ children }) => (
+            <li className="text-sm text-zinc-700 flex items-start gap-2.5 leading-relaxed">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#007aff] shrink-0 mt-2" />
+              <span>{children}</span>
+            </li>
+          ),
+          table: ({ children }) => (
+            <div className="my-6 overflow-x-auto rounded-2xl border border-black/[0.08] shadow-sm bg-white">
+              <table className="w-full text-left text-xs">
+                {children}
+              </table>
+            </div>
+          ),
+          thead: ({ children }) => (
+            <thead className="bg-[#f2f2f7] border-b border-black/[0.08] text-[#1c1c1e] font-bold uppercase tracking-wider">
+              {children}
+            </thead>
+          ),
+          tbody: ({ children }) => (
+            <tbody className="divide-y divide-black/[0.05] text-zinc-700">
+              {children}
+            </tbody>
+          ),
+          tr: ({ children }) => (
+            <tr className="hover:bg-zinc-50/80 transition-colors">
+              {children}
+            </tr>
+          ),
+          th: ({ children }) => (
+            <th className="p-3 font-bold text-zinc-800">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => (
+            <td className="p-3">
+              {children}
+            </td>
+          ),
+          code: ({ node, className, children, ...props }: any) => {
+            const isInline = !className && typeof children === 'string' && !children.includes('\n');
+            if (isInline) {
+              return (
+                <code className="px-1.5 py-0.5 rounded-md bg-black/[0.06] text-[#007aff] font-mono text-xs font-semibold">
+                  {children}
+                </code>
+              );
+            }
+            return <CodeBlock className={className}>{children}</CodeBlock>;
+          },
+          strong: ({ children }) => (
+            <strong className="font-bold text-[#1c1c1e]">{children}</strong>
+          ),
+          a: ({ href, children }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#007aff] font-semibold underline underline-offset-2 hover:text-[#0062cc]"
+            >
+              {children}
+            </a>
+          )
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
+}
