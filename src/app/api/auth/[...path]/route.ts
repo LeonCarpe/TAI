@@ -1,8 +1,12 @@
 import { auth } from '@/lib/auth/server';
+import { NextRequest } from 'next/server';
 
 const handlers = auth.handler();
 
-// Cast to any to bypass Next.js 15+ Promise<Params> strict type checking
-// which might conflict with Better Auth's handler signature
-export const GET = handlers.GET as any;
-export const POST = handlers.POST as any;
+export async function GET(req: NextRequest, ctx: any) {
+  return handlers.GET(req, ctx);
+}
+
+export async function POST(req: NextRequest, ctx: any) {
+  return handlers.POST(req, ctx);
+}
