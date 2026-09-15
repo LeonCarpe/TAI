@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BarChart3, Trophy, CheckSquare, BookOpen, AlertTriangle, Trash2 } from 'lucide-react';
+import { BarChart3, Trophy, CheckSquare, BookOpen, AlertTriangle, Activity } from 'lucide-react';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import topicsData from '@/data/topics.json';
 import questionsData from '@/data/questions.json';
 
@@ -9,39 +10,71 @@ export default function EstadisticasPage() {
   const [history, setHistory] = useState<any[]>([]);
   const [completedTopics, setCompletedTopics] = useState<string[]>([]);
   const [failedQuestions, setFailedQuestions] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedHistory = localStorage.getItem('tai_test_history');
-    if (savedHistory) setHistory(JSON.parse(savedHistory));
+    async function fetchData() {
+      try {
+        // Fetch test history
+        const hRes = await fetch('/api/tests/history');
+        if (hRes.ok) {
+          const hData = await hRes.json();
+          if (hData.history) setHistory(hData.history);
+        }
+
+        // Fetch failed questions
+        const fRes = await fetch('/api/tests/failed');
+        if (fRes.ok) {
+          const fData = await fRes.json();
+          if (fData.failed) {
+            const pending = fData.failed.filter((f: any) => !f.resolved).map((f: any) => f.question_id);
+            setFailedQuestions(pending);
+          }
+        }
+      } catch (e) {
+        console.error('Error fetching data', e);
+      } finally {
+        setIsLoading(false);
+      }
+    }
 
     const savedTopics = localStorage.getItem('tai_completed_topics');
     if (savedTopics) setCompletedTopics(JSON.parse(savedTopics));
 
-    const savedErrors = localStorage.getItem('tai_failed_questions');
-    if (savedErrors) setFailedQuestions(JSON.parse(savedErrors));
+    fetchData();
   }, []);
-
-  const clearHistory = () => {
-    if (confirm('¿Deseas borrar todo el historial de exámenes?')) {
-      localStorage.removeItem('tai_test_history');
-      setHistory([]);
-    }
-  };
-
-  const clearErrors = () => {
-    if (confirm('¿Deseas vaciar el cuaderno de errores?')) {
-      localStorage.removeItem('tai_failed_questions');
-      setFailedQuestions([]);
-    }
-  };
 
   const totalTopics = topicsData.length;
   const avgScore = history.length > 0 
     ? Math.round(history.reduce((a, b) => a + b.scorePercent, 0) / history.length) 
     : 0;
 
+  // Calculate radar chart data (failed questions per block)
+  const calculateRadarData = () => {
+    const blocks = ['I', 'II', 'III', 'IV'];
+    const data = blocks.map(b => ({ subject: `Bloque ${b}`, fallos: 0, fullMark: Math.max(10, failedQuestions.length) }));
+    
+    failedQuestions.forEach(qId => {
+      const q = questionsData.find(q => q.id === qId);
+      if (q) {
+        const b = q.block.split(' ')[1]; // Expecting "Bloque I", "Bloque II"
+        const index = blocks.indexOf(b);
+        if (index !== -1) {
+          data[index].fallos += 1;
+        }
+      }
+    });
+    return data;
+  };
+
+  const radarData = calculateRadarData();
+
+  if (isLoading) {
+    return <div className="text-center py-20 text-zinc-500">Cargando métricas...</div>;
+  }
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
+    <div className="space-y-8 max-w-4xl mx-auto pb-20 md:pb-0">
       {/* Header */}
       <div className="border-b border-black/[0.06] pb-5 space-y-2">
         <h1 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight flex items-center gap-3">
@@ -49,7 +82,7 @@ export default function EstadisticasPage() {
           Estadísticas y Rendimiento
         </h1>
         <p className="text-zinc-500 text-sm">
-          Métricas de evolución personal, avance en el temario e historial de simulacros.
+          Métricas de evolución personal, avance en el temario e historial en la nube.
         </p>
       </div>
 
@@ -74,7 +107,7 @@ export default function EstadisticasPage() {
             <span>Simulacros Hechos</span>
           </div>
           <div className="text-2xl font-extrabold text-[#1c1c1e]">{history.length}</div>
-          <div className="text-[11px] text-zinc-500 font-semibold">Sesiones completadas</div>
+          <div className="text-[11px] text-zinc-500 font-semibold">Sesiones sincronizadas</div>
         </div>
 
         <div className="system-card p-5 rounded-2xl space-y-2">
@@ -98,58 +131,52 @@ export default function EstadisticasPage() {
         </div>
       </div>
 
-      {/* Error Notebook Quick Action */}
-      {failedQuestions.length > 0 && (
-        <div className="system-card p-6 rounded-3xl bg-[#ff9500]/10 border-[#ff9500]/30 flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-[#1c1c1e]">Tienes {failedQuestions.length} preguntas pendientes en tu cuaderno de errores</h3>
-            <p className="text-xs text-zinc-600">Repasa únicamente tus fallos anteriores para asegurar el 100% de aciertos.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={clearErrors}
-              className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-zinc-600 hover:text-[#ff3b30] shadow-sm transition-colors"
-              title="Vaciar cuaderno de errores"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
+      {/* Radar Chart for Weaknesses */}
+      <div className="system-card p-6 rounded-3xl space-y-6 flex flex-col md:flex-row items-center gap-8 border border-[#007aff]/20 bg-[#007aff]/5">
+        <div className="flex-1 space-y-2">
+          <h3 className="text-xl font-bold text-[#1c1c1e] flex items-center gap-2">
+            <Activity className="w-5 h-5 text-[#007aff]" /> Análisis de Puntos Débiles
+          </h3>
+          <p className="text-sm text-zinc-600">Este gráfico de radar identifica en qué bloques acumulas más fallos. Úsalo para focalizar tu estudio y repasar los temas correspondientes a los vértices más pronunciados.</p>
         </div>
-      )}
+        <div className="w-full md:w-1/2 h-64 bg-white rounded-2xl p-4 shadow-sm">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+              <PolarGrid stroke="#e5e5ea" />
+              <PolarAngleAxis dataKey="subject" tick={{ fill: '#1c1c1e', fontSize: 12, fontWeight: 600 }} />
+              <PolarRadiusAxis angle={30} domain={[0, 'dataMax']} tick={false} axisLine={false} />
+              <Tooltip formatter={(value: any) => [`${value} Fallos`, 'Acumulados']} />
+              <Radar name="Fallos" dataKey="fallos" stroke="#007aff" fill="#007aff" fillOpacity={0.4} />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
 
       {/* History Table */}
       <div className="system-card p-6 rounded-3xl space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-[#1c1c1e]">Historial de Tests</h3>
-          {history.length > 0 && (
-            <button
-              onClick={clearHistory}
-              className="text-xs text-zinc-500 hover:text-[#ff3b30] transition-colors flex items-center gap-1 font-medium"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Borrar historial
-            </button>
-          )}
+          <h3 className="text-lg font-bold text-[#1c1c1e]">Historial de Tests (Nube)</h3>
         </div>
 
         {history.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs whitespace-nowrap">
               <thead className="border-b border-black/[0.06] text-zinc-500 uppercase font-semibold">
                 <tr>
-                  <th className="pb-3">Fecha</th>
-                  <th className="pb-3">Modo</th>
-                  <th className="pb-3">Nota Ponderada</th>
-                  <th className="pb-3">Porcentaje</th>
+                  <th className="pb-3 pr-4">Fecha</th>
+                  <th className="pb-3 pr-4">Modo</th>
+                  <th className="pb-3 pr-4">Nota Ponderada</th>
+                  <th className="pb-3 pr-4">Porcentaje</th>
                   <th className="pb-3">Resultado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.05] text-zinc-700">
-                {history.slice().reverse().map((item, idx) => (
+                {history.map((item, idx) => (
                   <tr key={idx} className="hover:bg-black/[0.02]">
-                    <td className="py-3 font-mono">{new Date(item.date).toLocaleDateString('es-ES')}</td>
-                    <td className="py-3 capitalize">{item.mode}</td>
-                    <td className="py-3 font-bold text-[#1c1c1e]">{item.netScore} / {item.totalQuestions}</td>
-                    <td className="py-3">{item.scorePercent}%</td>
+                    <td className="py-3 font-mono pr-4">{new Date(item.date).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short'})}</td>
+                    <td className="py-3 capitalize pr-4">{item.mode}</td>
+                    <td className="py-3 font-bold text-[#1c1c1e] pr-4">{item.netScore} / {item.totalQuestions}</td>
+                    <td className="py-3 pr-4">{item.scorePercent}%</td>
                     <td className="py-3">
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         item.scorePercent >= 50 ? 'bg-[#34c759]/15 text-[#34c759]' : 'bg-[#ff3b30]/15 text-[#ff3b30]'
