@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, CheckSquare, Sparkles } from 'lucide-react';
+import { Home, BookOpen, CheckSquare, Sparkles, User } from 'lucide-react';
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -13,6 +13,7 @@ export default function BottomNav() {
     { href: '/temario', label: 'Temario', icon: BookOpen },
     { href: '/examenes', label: 'Test', icon: CheckSquare },
     { href: '/flashcards', label: 'Repaso', icon: Sparkles },
+    { href: '/login', label: 'Perfil', icon: User },
   ];
 
   return (

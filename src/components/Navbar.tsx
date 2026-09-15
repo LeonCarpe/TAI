@@ -13,7 +13,8 @@ import {
   X, 
   Download, 
   Home,
-  GraduationCap
+  GraduationCap,
+  User
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -56,6 +57,7 @@ export default function Navbar() {
     { href: '/esquemas', label: 'Esquemas', icon: Layers },
     { href: '/flashcards', label: 'Flashcards', icon: Sparkles },
     { href: '/estadisticas', label: 'Métricas', icon: BarChart3 },
+    { href: '/login', label: 'Perfil', icon: User },
   ];
 
   return (
