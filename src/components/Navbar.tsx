@@ -65,18 +65,18 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-[#007aff] flex items-center justify-center shadow-md shadow-[#007aff]/20 group-hover:scale-105 transition-transform duration-200">
-            <GraduationCap className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-md shadow-[#007aff]/20 group-hover:scale-105 transition-transform duration-200 overflow-hidden">
+            <img src="/logo.png" alt="TAI Oposición Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <div className="font-extrabold text-sm tracking-tight text-[#1c1c1e] flex items-center gap-1.5">
-              <span>TAI Ops Studio</span>
+              <span>TAI Oposición</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] font-bold tracking-wider uppercase">
-                2026
+                AGE
               </span>
             </div>
             <div className="text-[10px] text-zinc-500 font-medium">
-              Técnico Auxiliar Informático
+              Preparación 2026
             </div>
           </div>
         </Link>
