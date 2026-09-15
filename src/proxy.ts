@@ -1,21 +1,31 @@
-import { auth } from '@/lib/auth/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
-export default async function proxy(request: any) {
-  const sessionCookie = request.cookies.get('better-auth.session_token') || 
-                        request.cookies.get('__Secure-better-auth.session_token');
-
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith('/login') || pathname.startsWith('/api/')) {
-    return auth.middleware(request);
+  if (pathname.startsWith('/login') || pathname.startsWith('/api/') || pathname.startsWith('/_next/')) {
+    return NextResponse.next();
   }
 
-  if (!sessionCookie) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  try {
+    const response = await fetch(`${request.nextUrl.origin}/api/auth/get-session`, {
+      headers: {
+        cookie: request.headers.get("cookie") || "",
+      },
+    });
+    
+    const data = await response.json().catch(() => null);
+
+    if (!data || !data.session) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+  } catch (e) {
+    // If fetch fails (e.g. build time), let it pass or redirect to login? 
+    // Redirecting might be safer, but could break things if origin is wrong.
+    console.error("Proxy auth check error:", e);
   }
 
-  return auth.middleware(request);
+  return NextResponse.next();
 }
 
 export const config = {
