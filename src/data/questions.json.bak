@@ -1865,13 +1865,12 @@
     "block": "Bloque I",
     "question": "El artículo 62.d) de la Constitución atribuye al Rey la función de proponer el candidato a Presidente del Gobierno y, en su caso:",
     "options": [
-      "d) de la Constitución atribuye al Rey la función de proponer el candidato a Presidente del Gobierno y, en su caso:",
       "a) Elegirlo por mayoría simple.",
       "b) Nombrarlo.",
       "c) Ratificarlo tras el voto del Senado.",
       "d) Designarlo provisionalmente."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Nombrarlo (Art. 62.d).",
     "source": "Examen Test B1_1"
   },
@@ -2361,13 +2360,12 @@
     "block": "Bloque I",
     "question": "El artículo 161.1.a) de la Constitución establece que la declaración de inconstitucionalidad de una norma jurídica con rango de ley, interpretada por la jurisprudencia, afectará a ésta, si bien la sentencia o sentencias recaídas:",
     "options": [
-      "a) de la Constitución establece que la declaración de inconstitucionalidad de una norma jurídica con rango de ley, interpretada por la jurisprudencia, afectará a ésta, si bien la sentencia o sentencias recaídas:",
       "a) Perderán automáticamente su validez.",
       "b) No perderán el valor de cosa juzgada.",
       "c) Serán revisadas por el Tribunal Supremo.",
       "d) Quedarán en suspenso cautelar."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "No perderán el valor de cosa juzgada (Art. 161.1.a).",
     "source": "Examen Test B1_1"
   },
@@ -2377,13 +2375,12 @@
     "block": "Bloque I",
     "question": "Según el artículo 162.1.a) de la Constitución, están legitimados para interponer el recurso de inconstitucionalidad 50 Diputados y:",
     "options": [
-      "a) de la Constitución, están legitimados para interponer el recurso de inconstitucionalidad 50 Diputados y:",
       "a) 25 Senadores.",
       "b) 50 Senadores.",
       "c) 40 Senadores.",
       "d) 100 Senadores."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "50 Senadores (Art. 162.1.a).",
     "source": "Examen Test B1_1"
   },
@@ -5576,8 +5573,7 @@
       "a) Tres días hábiles si es en la misma localidad y cinco días hábiles si es en distinta localidad.",
       "b) Dos días naturales si es en la misma localidad y cuatro naturales si es en distinta localidad.",
       "c) Cinco días hábiles en cualquier caso (según nueva redacción RDL 5/2023, aunque el temario puede referirse a la versión clásica, la opción a) suele ser la estándar en textos consolidados recientes del art 48 a). *Nota: El RDL 5/2023 modificó esto a 5 días, pero las opciones clásicas eran 3/5 días. Ajustado a TREBEP art 48 a) actual: cinco días hábiles).*",
-      "d) Un mes no retribuido.",
-      "a) tras reforma RDL 5/2023):*"
+      "d) Un mes no retribuido."
     ],
     "correctAnswer": 0,
     "explanation": "Cinco días hábiles (Vigente).",
@@ -5589,7 +5585,6 @@
     "block": "Bloque I",
     "question": "Según la redacción vigente del artículo 48 a) del TREBEP, el permiso por accidente o enfermedad grave del cónyuge o parientes hasta el primer grado tiene una duración de:",
     "options": [
-      "a) del TREBEP, el permiso por accidente o enfermedad grave del cónyuge o parientes hasta el primer grado tiene una duración de:",
       "a) Cinco días hábiles.",
       "b) Tres días hábiles en la misma localidad y cinco en distinta.",
       "c) Dos días hábiles.",
@@ -5965,7 +5960,6 @@
     "block": "Bloque I",
     "question": "El artículo 29 de la Ley 53/1984 (Disposición Transitoria) y el desarrollo normativo establecen que el personal que por virtud de la Ley incurra en incompatibilidad deberá:",
     "options": [
-      "a) y el desarrollo normativo establecen que el personal que por virtud de la Ley incurra en incompatibilidad deberá:",
       "a) Optar por uno de los puestos.",
       "b) Solicitar la compatibilidad en el plazo de 10 días.",
       "c) Renunciar a ambos puestos.",
@@ -9761,13 +9755,12 @@
     "block": "Bloque I",
     "question": "¿Qué certificación de seguridad (Common Criteria) tiene el chip del DNI electrónico?",
     "options": [
-      "a) tiene el chip del DNI electrónico?",
       "a) EAL3+",
       "b) EAL4+",
       "c) EAL5+",
       "d) EAL7"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Certificación mínima EAL4+ para cualificados (Fuente: `b1_6.md`, Anexo II, Solución 50 es C, pero chip es hardware).",
     "source": "Examen Test B1_6"
   },
@@ -10722,13 +10715,12 @@
     "block": "Bloque I",
     "question": "¿Qué es \"FIRe\" (Firma Inteligente en Red)?",
     "options": [
-      "d)?",
       "a) Un firewall.",
       "b) Un sistema de gestión de incendios.",
       "c) Un componente de la suite de cliente de firma para integrar firma local y en la nube.",
       "d) Un lenguaje de programación."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "FIRe integra firma nube/local (Fuente: `b1_6.md`, Anexo II, Solución 11).",
     "source": "Examen Test B1_6"
   },
@@ -10903,13 +10895,12 @@
     "block": "Bloque I",
     "question": "¿Qué es el \"ENS\" (Esquema Nacional de Seguridad)?",
     "options": [
-      "d)?",
       "a) Un plan de pensiones.",
       "b) El RD 3/2010 (actualizado por RD 311/2022) que regula la seguridad de la información en la administración electrónica.",
       "c) Un sistema de cifrado.",
       "d) Una agencia de inteligencia."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "ENS: RD 311/2022 (Seguridad AA.PP.).",
     "source": "Examen Test B1_6"
   },
@@ -11399,13 +11390,12 @@
     "block": "Bloque I",
     "question": "¿Qué es \"OAW\" (Observatorio de Accesibilidad Web)?",
     "options": [
-      "b)?",
       "a) Un telescopio.",
       "b) Una iniciativa para ayudar a mejorar el grado de cumplimiento en materia de accesibilidad de los portales públicos.",
       "c) Un navegador web.",
       "d) Una ley de accesibilidad."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "OAW: Observatorio Accesibilidad.",
     "source": "Examen Test B1_6"
   },
@@ -11475,13 +11465,12 @@
     "block": "Bloque I",
     "question": "Según el RD 1112/2018 (Accesibilidad), las apps móviles del sector público deben ser:",
     "options": [
-      "d), las apps móviles del sector público deben ser:",
       "a) De pago.",
       "b) Accesibles según la norma EN 301 549.",
       "c) Solo para Android.",
       "d) En blanco y negro."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Apps accesibles norma EN 301 549.",
     "source": "Examen Test B1_6"
   },
@@ -12136,7 +12125,6 @@
     "block": "Bloque II",
     "question": "Indique el resultado de la operación en álgebra de Boole A XOR B (OR exclusiva), siendo: A=1010 B=0110.",
     "options": [
-      "a), siendo: A=1010 B=0110.",
       "a) 1100",
       "b) 1110",
       "c) 0010",
@@ -12317,14 +12305,13 @@
     "block": "Bloque II",
     "question": "El tipo de datos de entrada de una ALU (Unidad Aritmético Lógica) son:",
     "options": [
-      "a) son:",
       "a) Instrucciones",
       "b) Direcciones de memoria",
       "c) Operandos",
       "d) Señales de control"
     ],
     "correctAnswer": 2,
-    "explanation": "Opera con datos (operandos).",
+    "explanation": "La ALU recibe OPERANDOS (datos sobre los que opera). Las instrucciones van a la UC, no a la ALU.",
     "source": "Examen Test B2_1"
   },
   {
@@ -13203,13 +13190,12 @@
     "block": "Bloque II",
     "question": "¿Cuál es la función del registro MBR (Memory Buffer Register) o RIM (Registro de Intercambio de Memoria)?",
     "options": [
-      "a)?",
       "a) Almacenar la dirección del dato a leer",
       "b) Contener temporalmente el dato leído de memoria o a escribir en ella",
       "c) Contar el número de instrucciones ejecutadas",
       "d) Almacenar el código de operación de la instrucción"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Dato leído o a escribir.",
     "source": "Examen Test B2_1"
   },
@@ -13609,13 +13595,12 @@
     "block": "Bloque II",
     "question": "¿Qué es un \"page fault\" (fallo de página)?",
     "options": [
-      "a)?",
       "a) Un error fatal del sistema que requiere reinicio",
       "b) Una interrupción generada cuando un programa intenta acceder a una página de memoria que no está en RAM física",
       "c) Un error en el código de la página web",
       "d) Un sector defectuoso en el disco duro"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Página no en RAM.",
     "source": "Examen Test B2_1"
   },
@@ -14285,13 +14270,12 @@
     "block": "Bloque II",
     "question": "El \"garbage collector\" (recolector de basura) en lenguajes como Java:",
     "options": [
-      "a) en lenguajes como Java:",
       "a) Borra archivos temporales del disco",
       "b) Libera automáticamente la memoria reservada que ya no está siendo utilizada por el programa",
       "c) Elimina correos spam",
       "d) Limpia el registro del sistema"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Gestión memoria automática.",
     "source": "Examen Test B2_1"
   },
@@ -14751,13 +14735,12 @@
     "block": "Bloque II",
     "question": "¿Qué es una \"Race Condition\" (Condición de carrera)?",
     "options": [
-      "a)?",
       "a) Una competición entre procesadores",
       "b) Un error donde el resultado de un proceso depende de la secuencia incontrolada de eventos (quién llega primero)",
       "c) La velocidad máxima del bus",
       "d) Un tipo de memoria rápida"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Dependencia secuencia eventos.",
     "source": "Examen Test B2_1"
   },
@@ -16282,13 +16265,12 @@
     "block": "Bloque II",
     "question": "¿Qué formato de archivo de imagen permite compresión sin pérdida y soporte para transparencias (canal alfa)?",
     "options": [
-      "a)?",
       "a) JPEG.",
       "b) BMP.",
       "c) PNG.",
       "d) SVG."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "Compresión sin pérdida, alfa.",
     "source": "Examen Test B2_2"
   },
@@ -17108,13 +17090,12 @@
     "block": "Bloque II",
     "question": "En la gestión de energía, ¿qué función tiene un SAI (Sistema de Alimentación Ininterrumpida) de tipo \"On-line\" o de doble conversión?",
     "options": [
-      "a) de tipo \"On-line\" o de doble conversión?",
       "a) Solo suministra energía de la batería cuando falla la red eléctrica, con un pequeño tiempo de conmutación.",
       "b) Suministra siempre energía a la carga desde el inversor, aislando completamente la salida de la entrada y sin tiempo de conmutación.",
       "c) Regula el voltaje mediante un transformador sin usar baterías.",
       "d) Genera electricidad mediante un motor de combustión."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Inversor alimenta siempre carga.",
     "source": "Examen Test B2_2"
   },
@@ -17619,13 +17600,12 @@
     "block": "Bloque II",
     "question": "¿Qué es el \"Form Factor\" (Factor de Forma) M.2 2280?",
     "options": [
-      "a) M.2 2280?",
       "a) Un módulo de memoria RAM.",
       "b) Una tarjeta SSD con dimensiones de 22 mm de ancho y 80 mm de largo.",
       "c) Una resolución de pantalla.",
       "d) Un estándar de fuente de alimentación."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Medidas físicas tarjeta SSD.",
     "source": "Examen Test B2_2"
   },
@@ -18025,7 +18005,6 @@
     "block": "Bloque II",
     "question": "En la tecnología de monitores, ¿qué es \"Adaptive Sync\" (FreeSync / G-Sync)?",
     "options": [
-      "c)?",
       "a) Una tecnología que sincroniza la tasa de refresco del monitor con los fotogramas por segundo (FPS) que genera la tarjeta gráfica para eliminar el \"tearing\" y el \"stuttering\".",
       "b) Una tecnología para calibrar el color automáticamente.",
       "c) Una conexión inalámbrica de vídeo.",
@@ -19601,13 +19580,12 @@
     "block": "Bloque II",
     "question": "En una tabla hash que utiliza el método de la división para calcular la dirección, ¿qué propiedad matemática se recomienda para el divisor $M$ (tamaño de la tabla) con el fin de minimizar las colisiones?",
     "options": [
-      "a) con el fin de minimizar las colisiones?",
       "a) Que sea una potencia de 2.",
       "b) Que sea un número par grande.",
       "c) Que sea un número primo.",
       "d) Que sea múltiplo de 10."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "Que sea un número primo.",
     "source": "Examen Test B2_3"
   },
@@ -20067,13 +20045,12 @@
     "block": "Bloque II",
     "question": "¿Qué tipo de recorrido de un árbol binario produce la notación polaca inversa (postfija) de una expresión aritmética?",
     "options": [
-      "a) de una expresión aritmética?",
       "a) Inorden.",
       "b) Preorden.",
       "c) Postorden.",
       "d) Niveles."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "Postorden.",
     "source": "Examen Test B2_3"
   },
@@ -20293,7 +20270,6 @@
     "block": "Bloque II",
     "question": "¿Qué algoritmo de grafos se utiliza específicamente para detectar ciclos o realizar una ordenación topológica mediante el uso de una pila (implícita o explícita)?",
     "options": [
-      "a)?",
       "a) DFS (Búsqueda en Profundidad).",
       "b) BFS (Búsqueda en Anchura).",
       "c) Dijkstra.",
@@ -20639,13 +20615,12 @@
     "block": "Bloque II",
     "question": "En una Tabla Hash, el \"factor de carga\" (alpha) se define como:",
     "options": [
-      "a) se define como:",
       "a) El número máximo de colisiones permitidas.",
       "b) La relación entre el número de elementos almacenados y el tamaño total de la tabla (N/M).",
       "c) El tiempo que tarda en calcularse la función hash.",
       "d) El tamaño en bytes de cada elemento."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "La relación entre el número de elementos almacenados y el tamaño total de la tabla (N/M).",
     "source": "Examen Test B2_3"
   },
@@ -20910,13 +20885,12 @@
     "block": "Bloque II",
     "question": "En la organización de ficheros, el método de acceso ISAM (Indexed Sequential Access Method) combina:",
     "options": [
-      "d) combina:",
       "a) Acceso aleatorio puro mediante hashing.",
       "b) Acceso secuencial para procesamiento por lotes y acceso indexado para consultas rápidas.",
       "c) Solo acceso secuencial sin índices.",
       "d) Acceso directo mediante cálculo de posición física."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Acceso secuencial para procesamiento por lotes y acceso indexado para consultas rápidas.",
     "source": "Examen Test B2_3"
   },
@@ -22381,7 +22355,6 @@
     "block": "Bloque III",
     "question": "La Regla 10 de Codd (Independencia de la integridad) establece que:",
     "options": [
-      "d) establece que:",
       "a) Las restricciones de integridad deben almacenarse en el catálogo, no en los programas.",
       "b) La integridad depende de la aplicación.",
       "c) La integridad física es prioritaria.",
@@ -22667,13 +22640,12 @@
     "block": "Bloque III",
     "question": "La independencia de distribución (Regla 11 de Codd) implica que:",
     "options": [
-      "d) implica que:",
       "a) El usuario debe conocer la ubicación física de los datos.",
       "b) Las aplicaciones deben funcionar igual si los datos están centralizados o distribuidos.",
       "c) La base de datos no puede distribuirse.",
       "d) El catálogo no puede distribuirse."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Transparencia de ubicación.",
     "source": "Examen Test B3_1"
   },
@@ -23598,7 +23570,6 @@
     "block": "Bloque III",
     "question": "La Regla 8 de Codd (Independencia física) protege a las aplicaciones de cambios en:",
     "options": [
-      "a) protege a las aplicaciones de cambios en:",
       "a) Estructuras de almacenamiento y métodos de acceso.",
       "b) Definición de tablas.",
       "c) Reglas de integridad.",
@@ -24994,13 +24965,12 @@
     "block": "Bloque III",
     "question": "Un árbol binario recorrido en “preorden” (raíz, izquierda, derecha) con nodos 1 (raíz), 2 (izq), 3 (der) daría como resultado:",
     "options": [
-      "a) con nodos 1 (raíz), 2 (izq), 3 (der) daría como resultado:",
       "a) 2, 1, 3",
       "b) 1, 2, 3",
       "c) 3, 2, 1",
       "d) 2, 3, 1"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Raíz (1), Izq(2), Der(3).",
     "source": "Examen Test B3_2"
   },
@@ -26120,13 +26090,12 @@
     "block": "Bloque III",
     "question": "¿Qué es la “notación polaca inversa” (Postfija)?",
     "options": [
-      "a)?",
       "a) Un idioma para programar en Polonia.",
       "b) Una forma de escribir expresiones matemáticas donde el operador va después de los operandos (ej: 3 4 +).",
       "c) Un error de tipografía.",
       "d) Un sistema de archivos cifrado."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Operador tras operandos.",
     "source": "Examen Test B3_2"
   },
@@ -26466,13 +26435,12 @@
     "block": "Bloque III",
     "question": "¿Qué es el “polimorfismo ad hoc” (Sobrecarga)?",
     "options": [
-      "a)?",
       "a) Cuando un objeto cambia de forma físicamente.",
       "b) El uso del mismo nombre para diferentes funciones dependiendo de los tipos de los argumentos.",
       "c) Una técnica de diseño de interfaces.",
       "d) Un error de memoria RAM."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Mismo nombre, distinto comportamiento.",
     "source": "Examen Test B3_2"
   },
@@ -27097,13 +27065,12 @@
     "block": "Bloque III",
     "question": "(TAI 08 PL - T) Partiendo de la siguiente consulta en Oracle: \"SELECT nombre_empresa, SUM (cantidad) FROM cuentas WHERE nombre_empresa!=’empresa1’ GROUP BY nombre_empresa HAVING SUM(cantidad)>100 ORDER BY nombre_empresa ASC\" ¿Cuál de las siguientes cláusulas se ejecutaría primero?",
     "options": [
-      "d) FROM cuentas WHERE nombre_empresa!=’empresa1’ GROUP BY nombre_empresa HAVING SUM(cantidad)>100 ORDER BY nombre_empresa ASC\" ¿Cuál de las siguientes cláusulas se ejecutaría primero?",
       "a) GROUP BY.",
       "b) WHERE.",
       "c) ORDER BY.",
       "d) HAVING."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "WHERE.",
     "source": "Examen Test B3_3"
   },
@@ -27743,13 +27710,12 @@
     "block": "Bloque III",
     "question": "(UNIA 11) Indique el resultado de la consulta “SELECT alumnos_dni FROM alumnos WHERE edad > (SELECT AVG (edad) FROM alumnos)”",
     "options": [
-      "d) FROM alumnos)”",
       "a) muestra el dni de los alumnos menores que la edad media.",
       "b) muestra la edad media de los alumnos.",
       "c) muestra el dni de los alumnos mayores que la edad media.",
       "d) muestra un error."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "muestra el dni de los alumnos mayores que la edad media.",
     "source": "Examen Test B3_3"
   },
@@ -30459,13 +30425,12 @@
     "block": "Bloque III",
     "question": "(TAI L 08) En C++, si en una clase declaramos una función, que no es miembro de ella, como friend (amiga), ¿qué conseguimos?",
     "options": [
-      "a), ¿qué conseguimos?",
       "a) Es una manera de conseguir el polimorfismo de funciones.",
       "b) La sobrecarga de esa función.",
       "c) Que esa función acceda a la parte privada de la clase donde se declara.",
       "d) Que esa función acceda a la parte pública de la clase donde se declara."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "Que esa función acceda a la parte privada de la clase donde se declara.",
     "source": "Examen Test B3_4"
   },
@@ -30700,13 +30665,12 @@
     "block": "Bloque III",
     "question": "(UPM 11) Referente a POO, suponiendo que se tiene la clase abstracta ObjetoGrafico con los siguientes métodos abstractos: dibujar(), dibujar(int escala), dibujar(int escala, int rotación), y sabiendo que también se tienen las clases Cuadrado y Circulo que heredan de ObjetoGrafico. ¿Como se denomina la posibilidad de enviar el mensaje dibujar de diferentes formas a un objeto de la clase Cuadrado?",
     "options": [
-      "a), dibujar(int escala, int rotación), y sabiendo que también se tienen las clases Cuadrado y Circulo que heredan de ObjetoGrafico. ¿Como se denomina la posibilidad de enviar el mensaje dibujar de diferentes formas a un objeto de la clase Cuadrado?",
       "a) Herencia.",
       "b) Polimorfismo.",
       "c) Sobrecarga de operadores.",
       "d) Sobrecarga de parámetros."
     ],
-    "correctAnswer": 3,
+    "correctAnswer": 2,
     "explanation": "Sobrecarga de parámetros.",
     "source": "Examen Test B3_4"
   },
@@ -30973,7 +30937,8 @@
     "options": [
       "a) Consiste en que una superclase puede tener varias subclases.",
       "b) Consiste en que una subclase puede tener más de una superclase.",
-      "c) Las respuestas a y b son falsas."
+      "c) Las respuestas a y b son falsas.",
+      "d) Solo es posible en lenguajes sin tipado estático."
     ],
     "correctAnswer": 1,
     "explanation": "Consiste en que una subclase puede tener más de una superclase.",
@@ -31645,7 +31610,6 @@
     "block": "Bloque III",
     "question": "En C#, ¿qué palabra clave se utiliza para evitar que una clase pueda ser heredada (equivalente a `final` en Java)?",
     "options": [
-      "a)?",
       "a) `sealed`",
       "b) `static`",
       "c) `locked`",
@@ -31661,13 +31625,12 @@
     "block": "Bloque III",
     "question": "¿Qué diferencia existe entre `overloading` (sobrecarga) y `overriding` (sobrescritura) en POO?",
     "options": [
-      "a) y `overriding` (sobrescritura) en POO?",
       "a) La sobrecarga ocurre en tiempo de ejecución, la sobrescritura en tiempo de compilación.",
       "b) La sobrecarga mantiene la misma firma del método, la sobrescritura la cambia.",
       "c) La sobrecarga se resuelve en tiempo de compilación basándose en los argumentos; la sobrescritura se resuelve en tiempo de ejecución basándose en el tipo del objeto.",
       "d) La sobrecarga solo aplica a constructores, mientras que la sobrescritura aplica a cualquier método."
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "La sobrecarga se resuelve en tiempo de compilación basándose en los argumentos; la sobrescritura se resuelve en tiempo de ejecución basándose en el tipo del objeto.",
     "source": "Examen Test B3_4"
   },
@@ -32187,13 +32150,12 @@
     "block": "Bloque III",
     "question": "En Java, ¿qué método de la clase `Object` se debe sobrescribir para definir la igualdad lógica entre dos objetos (no la identidad de referencia)?",
     "options": [
-      "a)?",
       "a) `==`",
       "b) `compareTo()`",
       "c) `equals()`",
       "d) `hashCode()`"
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "`equals()`",
     "source": "Examen Test B3_4"
   },
@@ -32788,13 +32750,12 @@
     "block": "Bloque III",
     "question": "¿Qué es un *método de fábrica* (Factory Method) en el contexto del patrón homónimo?",
     "options": [
-      "d) en el contexto del patrón homónimo?",
       "a) Un método que devuelve una instancia de la propia clase (Singleton).",
       "b) Un método abstracto o virtual en la clase creadora que las subclases implementan para devolver el producto concreto específico.",
       "c) Un constructor público.",
       "d) Un método que inicializa variables estáticas."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Un método abstracto o virtual en la clase creadora que las subclases implementan para devolver el producto concreto específico.",
     "source": "Examen Test B3_4"
   },
@@ -34424,13 +34385,12 @@
     "block": "Bloque IV",
     "question": "¿Qué comando de PowerShell muestra las propiedades de la conexión de red, incluyendo el estado del enlace (LinkSpeed) y el estado de los medios (MediaState)?",
     "options": [
-      "d) y el estado de los medios (MediaState)?",
       "a) Get-NetIPConfiguration",
       "b) Get-NetAdapter",
       "c) Show-NetworkStatus",
       "d) Test-NetConnection"
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Propiedades adaptador red físico.",
     "source": "Examen Test B4_1"
   },
@@ -35430,13 +35390,12 @@
     "block": "Bloque IV",
     "question": "En Linux, para enviar la salida estándar de un comando y a la vez mostrarla por pantalla (bifurcar la salida), se usa:",
     "options": [
-      "a), se usa:",
       "a) | (pipe)",
       "b) > (redirection)",
       "c) tee",
       "d) cat"
     ],
-    "correctAnswer": 2,
+    "correctAnswer": 1,
     "explanation": "Bifurca salida estándar.",
     "source": "Examen Test B4_1"
   },
@@ -39436,13 +39395,12 @@
     "block": "Bloque IV",
     "question": "¿Qué tipo de índice es más adecuado para columnas con pocos valores únicos (baja cardinalidad), como \"Género\" o \"Estado Civil\"?",
     "options": [
-      "d), como \"Género\" o \"Estado Civil\"?",
       "a) Índice B-Tree.",
       "b) Índice Bitmap.",
       "c) Índice Hash.",
       "d) Índice Clustered."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Pocos valores únicos.",
     "source": "Examen Test B4_2"
   },
@@ -39722,13 +39680,12 @@
     "block": "Bloque IV",
     "question": "En bases de datos, ¿qué es una \"Primary Key\" (Clave Primaria)?",
     "options": [
-      "a)?",
       "a) Una clave utilizada para encriptar la tabla.",
       "b) Una columna o conjunto de columnas que identifica de forma única cada fila en una tabla y no permite valores nulos.",
       "c) Una columna que permite valores duplicados.",
       "d) Una clave externa de otra tabla."
     ],
-    "correctAnswer": 1,
+    "correctAnswer": 0,
     "explanation": "Identificador único fila.",
     "source": "Examen Test B4_2"
   },

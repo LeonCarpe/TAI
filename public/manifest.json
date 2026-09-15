@@ -1,19 +1,21 @@
 {
-  "name": "TAI Oposición - Studio & Quiz PWA",
-  "short_name": "TAI App",
-  "description": "Plataforma de estudio, temario completo y simuladores de examen para Técnico Auxiliar de Informática de la AGE",
+  "name": "TAI Opos",
+  "short_name": "TAI Opos",
+  "description": "Plataforma de preparación para las oposiciones TAI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
+  "background_color": "#f2f2f7",
+  "theme_color": "#ffffff",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
