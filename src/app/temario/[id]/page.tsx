@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -21,43 +21,19 @@ import {
   StickyNote,
   RotateCcw,
   AlignJustify,
+  LogIn
 } from 'lucide-react';
 import topicsData from '@/data/topics.json';
 import NativeTopicRenderer from '@/components/NativeTopicRenderer';
+import { getTopicProgress, saveTopicProgress, TopicProgress } from '../actions';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-interface Bookmark {
+interface BookmarkData {
   id: string;
-  topicId: string;
   scrollY: number;
   label: string;
   createdAt: string;
 }
 
-interface Comment {
-  id: string;
-  topicId: string;
-  text: string;
-  createdAt: string;
-}
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-function getLS<T>(key: string, fallback: T): T {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function setLS(key: string, value: unknown) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
 export default function TopicDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -68,19 +44,22 @@ export default function TopicDetailPage() {
 
   // Reading state
   const [isCompleted, setIsCompleted] = useState(false);
-  const [completedTopics, setCompletedTopics] = useState<string[]>([]);
   const [readProgress, setReadProgress] = useState(0); // 0-100
 
   // Bookmark state
-  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const [bookmarks, setBookmarks] = useState<BookmarkData[]>([]);
   const [showBookmarkPanel, setShowBookmarkPanel] = useState(false);
   const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
   const [addingBookmark, setAddingBookmark] = useState(false);
 
   // Comment state
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [notes, setNotes] = useState('');
   const [showCommentPanel, setShowCommentPanel] = useState(false);
-  const [newComment, setNewComment] = useState('');
+  
+  // Auth & loading
+  const [isAuthError, setIsAuthError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // TOC state
   const [showTOC, setShowTOC] = useState(false);
@@ -91,43 +70,63 @@ export default function TopicDetailPage() {
 
   // ── Load persisted state on mount ──────────────────────────────────────────
   useEffect(() => {
-    const saved = getLS<string[]>('tai_completed_topics', []);
-    setCompletedTopics(saved);
-    setIsCompleted(saved.includes(topicId));
+    async function loadData() {
+      try {
+        const progress = await getTopicProgress(topicId);
+        if (!progress) {
+          setIsAuthError(true);
+          setIsLoaded(true);
+          return;
+        }
 
-    const allBookmarks = getLS<Bookmark[]>('tai_bookmarks', []);
-    setBookmarks(allBookmarks.filter((b) => b.topicId === topicId));
+        setReadProgress(progress.readPercent);
+        setIsCompleted(progress.readPercent === 100);
+        setBookmarks(progress.bookmarks || []);
+        setNotes(progress.notes || '');
 
-    const allComments = getLS<Comment[]>('tai_comments', []);
-    setComments(allComments.filter((c) => c.topicId === topicId));
-
-    // Restore scroll position
-    const savedScroll = getLS<number>(`tai_scroll_${topicId}`, 0);
-    if (savedScroll > 0) {
-      setTimeout(() => {
-        window.scrollTo({ top: savedScroll, behavior: 'smooth' });
-      }, 300);
+        // Restore scroll position
+        if (progress.readPercent > 0 && progress.readPercent < 100) {
+          setTimeout(() => {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            if (maxScroll > 0) {
+              window.scrollTo({ top: (maxScroll * progress.readPercent) / 100, behavior: 'smooth' });
+            }
+          }, 500); // Wait for render
+        }
+        setIsLoaded(true);
+      } catch (e) {
+        console.error("Error loading topic progress", e);
+        setIsAuthError(true);
+        setIsLoaded(true);
+      }
     }
+    loadData();
   }, [topicId]);
 
   // ── Save scroll position & update reading progress on scroll ───────────────
   useEffect(() => {
+    if (!isLoaded || isAuthError) return;
+
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const pct = maxScroll > 0 ? Math.round((scrollY / maxScroll) * 100) : 0;
       setReadProgress(pct);
 
-      // Debounce save
+      if (pct === 100 && !isCompleted) {
+        setIsCompleted(true);
+      }
+
+      // Debounce save (2 seconds)
       if (scrollSaveRef.current) clearTimeout(scrollSaveRef.current);
       scrollSaveRef.current = setTimeout(() => {
-        setLS(`tai_scroll_${topicId}`, scrollY);
-      }, 500);
+        syncToCloud({ readPercent: pct, notes, bookmarks });
+      }, 2000);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [topicId]);
+  }, [isLoaded, isAuthError, topicId, notes, bookmarks, isCompleted]);
 
   // ── Extract headings for TOC ────────────────────────────────────────────────
   useEffect(() => {
@@ -146,39 +145,48 @@ export default function TopicDetailPage() {
     setHeadings(extracted);
   }, [topic]);
 
+  const syncToCloud = async (data: TopicProgress) => {
+    setIsSaving(true);
+    try {
+      await saveTopicProgress(topicId, data);
+    } catch (e) {
+      console.error("Failed to sync progress", e);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   // ── Mark topic complete ─────────────────────────────────────────────────────
   const toggleCompleted = () => {
-    const updated = isCompleted
-      ? completedTopics.filter((t) => t !== topicId)
-      : [...completedTopics, topicId];
-    setCompletedTopics(updated);
-    setIsCompleted(!isCompleted);
-    setLS('tai_completed_topics', updated);
+    const newVal = !isCompleted;
+    setIsCompleted(newVal);
+    const newPct = newVal ? 100 : Math.min(readProgress, 99);
+    setReadProgress(newPct);
+    syncToCloud({ readPercent: newPct, notes, bookmarks });
   };
 
   // ── Bookmarks ───────────────────────────────────────────────────────────────
   const addBookmark = () => {
     const label = newBookmarkLabel.trim() || `Página ${Math.round(readProgress)}%`;
-    const bm: Bookmark = {
+    const bm: BookmarkData = {
       id: Date.now().toString(),
-      topicId,
       scrollY: window.scrollY,
       label,
       createdAt: new Date().toISOString(),
     };
-    const all = getLS<Bookmark[]>('tai_bookmarks', []);
-    const updated = [...all, bm];
-    setLS('tai_bookmarks', updated);
-    setBookmarks(updated.filter((b) => b.topicId === topicId));
+    
+    const updated = [...bookmarks, bm];
+    setBookmarks(updated);
+    syncToCloud({ readPercent: readProgress, notes, bookmarks: updated });
+    
     setNewBookmarkLabel('');
     setAddingBookmark(false);
   };
 
   const removeBookmark = (id: string) => {
-    const all = getLS<Bookmark[]>('tai_bookmarks', []);
-    const updated = all.filter((b) => b.id !== id);
-    setLS('tai_bookmarks', updated);
-    setBookmarks(updated.filter((b) => b.topicId === topicId));
+    const updated = bookmarks.filter((b) => b.id !== id);
+    setBookmarks(updated);
+    syncToCloud({ readPercent: readProgress, notes, bookmarks: updated });
   };
 
   const jumpToBookmark = (scrollY: number) => {
@@ -187,31 +195,14 @@ export default function TopicDetailPage() {
   };
 
   const resetScroll = () => {
-    setLS(`tai_scroll_${topicId}`, 0);
+    setReadProgress(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    syncToCloud({ readPercent: 0, notes, bookmarks });
   };
 
   // ── Comments ────────────────────────────────────────────────────────────────
-  const addComment = () => {
-    if (!newComment.trim()) return;
-    const c: Comment = {
-      id: Date.now().toString(),
-      topicId,
-      text: newComment.trim(),
-      createdAt: new Date().toISOString(),
-    };
-    const all = getLS<Comment[]>('tai_comments', []);
-    const updated = [...all, c];
-    setLS('tai_comments', updated);
-    setComments(updated.filter((x) => x.topicId === topicId));
-    setNewComment('');
-  };
-
-  const removeComment = (id: string) => {
-    const all = getLS<Comment[]>('tai_comments', []);
-    const updated = all.filter((c) => c.id !== id);
-    setLS('tai_comments', updated);
-    setComments(updated.filter((x) => x.topicId === topicId));
+  const saveNotes = () => {
+    syncToCloud({ readPercent: readProgress, notes, bookmarks });
   };
 
   // ── Prev / Next ─────────────────────────────────────────────────────────────
@@ -230,8 +221,32 @@ export default function TopicDetailPage() {
     );
   }
 
+  if (isAuthError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
+        <div className="w-20 h-20 bg-[#ff3b30]/10 rounded-full flex items-center justify-center">
+          <LogIn className="w-10 h-10 text-[#ff3b30]" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-[#1c1c1e]">Inicia sesión para continuar</h2>
+          <p className="text-zinc-500 mt-2 max-w-md mx-auto">Tu progreso, notas y marcapáginas se guardan de forma segura en la nube. Inicia sesión para acceder al temario.</p>
+        </div>
+        <button 
+          onClick={() => router.push('/login')}
+          className="px-6 py-3 bg-[#007aff] text-white font-bold rounded-xl shadow-lg shadow-[#007aff]/30"
+        >
+          Ir a Iniciar Sesión
+        </button>
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return <div className="text-center py-20 text-zinc-500">Cargando temario...</div>;
+  }
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* ── Reading Progress Bar ─────────────────────────────────────── */}
       <div className="fixed top-0 left-0 right-0 h-1 z-50 bg-black/[0.05]">
         <div
@@ -281,13 +296,13 @@ export default function TopicDetailPage() {
           <button
             onClick={() => { setShowCommentPanel(!showCommentPanel); setShowBookmarkPanel(false); setShowTOC(false); }}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border shadow-sm ${
-              comments.length > 0
+              notes.trim().length > 0
                 ? 'bg-[#007aff]/10 border-[#007aff]/30 text-[#007aff]'
                 : 'bg-white border-black/[0.08] text-zinc-700 hover:bg-zinc-50'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            {comments.length > 0 ? `${comments.length} nota${comments.length > 1 ? 's' : ''}` : 'Notas'}
+            {notes.trim().length > 0 ? 'Con Notas' : 'Notas'}
           </button>
 
           {/* Complete Button */}
@@ -313,6 +328,14 @@ export default function TopicDetailPage() {
           </Link>
         </div>
       </div>
+      
+      {/* Sync Indicator */}
+      {isSaving && (
+        <div className="fixed bottom-4 right-4 bg-black/80 text-white px-3 py-1.5 rounded-full text-[10px] font-bold flex items-center gap-2 z-50">
+          <div className="w-2 h-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          Sincronizando nube...
+        </div>
+      )}
 
       {/* ── Bookmark Panel ───────────────────────────────────────────── */}
       {showBookmarkPanel && (
@@ -402,56 +425,30 @@ export default function TopicDetailPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <StickyNote className="w-4 h-4 text-[#007aff]" />
-              <span className="text-sm font-bold text-[#1c1c1e]">Notas personales</span>
+              <span className="text-sm font-bold text-[#1c1c1e]">Mis Notas de Estudio</span>
             </div>
             <button onClick={() => setShowCommentPanel(false)} className="text-zinc-400 hover:text-zinc-600">
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Add Comment */}
           <div className="space-y-2">
             <textarea
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Escribe una nota sobre este tema..."
-              rows={3}
-              className="w-full text-xs px-3 py-2.5 rounded-xl border border-black/[0.08] bg-white focus:outline-none focus:ring-2 focus:ring-[#007aff]/40 resize-none leading-relaxed"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Anota esquemas, reglas mnemotécnicas o dudas aquí..."
+              rows={8}
+              className="w-full text-xs px-4 py-3 rounded-xl border border-black/[0.08] bg-white focus:outline-none focus:ring-2 focus:ring-[#007aff]/40 resize-y leading-relaxed shadow-inner"
             />
-            <button
-              onClick={addComment}
-              disabled={!newComment.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#007aff] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#0062cc] transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Añadir nota
-            </button>
+            <div className="flex justify-end">
+              <button
+                onClick={saveNotes}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#007aff] text-white text-xs font-bold hover:bg-[#0062cc] transition-colors shadow-md"
+              >
+                Guardar Notas en la Nube
+              </button>
+            </div>
           </div>
-
-          {/* Comment List */}
-          {comments.length === 0 ? (
-            <p className="text-xs text-zinc-400 text-center py-2">Sin notas todavía. ¡Añade la primera!</p>
-          ) : (
-            <ul className="space-y-3">
-              {comments.map((c) => (
-                <li key={c.id} className="group relative bg-[#f2f2f7] rounded-xl px-4 py-3 space-y-1">
-                  <p className="text-xs text-[#1c1c1e] leading-relaxed whitespace-pre-wrap">{c.text}</p>
-                  <p className="text-[10px] text-zinc-400">
-                    {new Date(c.createdAt).toLocaleString('es-ES', {
-                      year: 'numeric', month: 'short', day: 'numeric',
-                      hour: '2-digit', minute: '2-digit',
-                    })}
-                  </p>
-                  <button
-                    onClick={() => removeComment(c.id)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-400 transition-all"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       )}
 
@@ -487,11 +484,11 @@ export default function TopicDetailPage() {
       )}
 
       {/* ── Restored position notice ─────────────────────────────────── */}
-      {readProgress > 5 && (
+      {readProgress > 5 && readProgress < 100 && (
         <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#007aff]/[0.07] border border-[#007aff]/20 text-xs">
           <BookOpen className="w-4 h-4 text-[#007aff] shrink-0" />
           <span className="text-zinc-700">
-            Posición restaurada — estás en el <strong className="text-[#007aff]">{readProgress}%</strong> del tema.
+            Posición restaurada de la nube — estás en el <strong className="text-[#007aff]">{readProgress}%</strong> del tema.
           </span>
           <button onClick={resetScroll} className="ml-auto text-[#007aff] font-semibold hover:underline whitespace-nowrap">
             Ir al inicio

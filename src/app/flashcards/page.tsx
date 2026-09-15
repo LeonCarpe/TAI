@@ -1,60 +1,63 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Sparkles, RotateCw, CheckCircle, Brain } from 'lucide-react';
+import { Sparkles, RotateCw, CheckCircle, Brain, LogIn } from 'lucide-react';
 import flashcardsData from '@/data/flashcards.json';
-
-// Definición SM-2 Progress
-interface SM2Progress {
-  interval: number;
-  repetitions: number;
-  easeFactor: number;
-  nextReviewDate: string; // ISO string
-}
+import { getFlashcardProgress, saveFlashcardProgress, SM2Progress } from './actions';
+import { useRouter } from 'next/navigation';
 
 export default function FlashcardsPage() {
+  const router = useRouter();
   const [dueCards, setDueCards] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isAuthError, setIsAuthError] = useState(false);
   const [stats, setStats] = useState({ new: 0, review: 0, done: 0 });
 
   useEffect(() => {
-    // Cargar progreso SM-2 de LocalStorage
-    const savedProgress = localStorage.getItem('tai_flashcards_progress');
-    const progressMap: Record<string, SM2Progress> = savedProgress ? JSON.parse(savedProgress) : {};
-
-    const today = new Date().toISOString().split('T')[0];
-
-    const cardsToStudy = [];
-    let newCount = 0;
-    let reviewCount = 0;
-    let doneCount = 0;
-
-    for (const card of flashcardsData) {
-      const p = progressMap[card.id];
-      if (!p) {
-        // Tarjeta nueva
-        cardsToStudy.push({ ...card, progress: null });
-        newCount++;
-      } else {
-        // Tarjeta en repaso
-        const reviewDate = p.nextReviewDate.split('T')[0];
-        if (reviewDate <= today) {
-          cardsToStudy.push({ ...card, progress: p });
-          reviewCount++;
-        } else {
-          doneCount++;
+    async function loadData() {
+      try {
+        const progressMap = await getFlashcardProgress();
+        if (!progressMap) {
+          setIsAuthError(true);
+          setIsLoaded(true);
+          return;
         }
+
+        const today = new Date().toISOString().split('T')[0];
+        const cardsToStudy = [];
+        let newCount = 0;
+        let reviewCount = 0;
+        let doneCount = 0;
+
+        for (const card of flashcardsData) {
+          const p = progressMap[card.id];
+          if (!p) {
+            cardsToStudy.push({ ...card, progress: null });
+            newCount++;
+          } else {
+            const reviewDate = p.nextReviewDate.split('T')[0];
+            if (reviewDate <= today) {
+              cardsToStudy.push({ ...card, progress: p });
+              reviewCount++;
+            } else {
+              doneCount++;
+            }
+          }
+        }
+
+        const shuffled = cardsToStudy.sort(() => Math.random() - 0.5);
+        setDueCards(shuffled);
+        setStats({ new: newCount, review: reviewCount, done: doneCount });
+        setIsLoaded(true);
+      } catch (e) {
+        console.error("Error loading flashcards:", e);
+        setIsAuthError(true);
+        setIsLoaded(true);
       }
     }
-
-    // Mezclar las tarjetas para la sesión
-    const shuffled = cardsToStudy.sort(() => Math.random() - 0.5);
-    
-    setDueCards(shuffled);
-    setStats({ new: newCount, review: reviewCount, done: doneCount });
-    setIsLoaded(true);
+    loadData();
   }, []);
 
   const calculateSM2 = (quality: number, prev: SM2Progress | null): SM2Progress => {
@@ -90,22 +93,19 @@ export default function FlashcardsPage() {
     };
   };
 
-  const handleRating = (quality: number) => {
+  const handleRating = async (quality: number) => {
     const currentCard = dueCards[currentIndex];
     const newProgress = calculateSM2(quality, currentCard.progress);
 
-    // Guardar en localstorage
-    const savedProgress = localStorage.getItem('tai_flashcards_progress');
-    const progressMap: Record<string, SM2Progress> = savedProgress ? JSON.parse(savedProgress) : {};
-    
-    progressMap[currentCard.id] = newProgress;
-    localStorage.setItem('tai_flashcards_progress', JSON.stringify(progressMap));
-
-    // Actualizar estados
     setIsFlipped(false);
-    
+
+    try {
+      await saveFlashcardProgress(currentCard.id, newProgress);
+    } catch (e) {
+      console.error("Error saving progress:", e);
+    }
+
     if (quality < 3) {
-      // Si fue difícil, la metemos al final de la cola para repetirla hoy
       setDueCards(prev => [...prev, { ...currentCard, progress: newProgress }]);
     }
     
@@ -121,6 +121,26 @@ export default function FlashcardsPage() {
 
   if (!isLoaded) {
     return <div className="text-center py-20 text-zinc-500">Cargando mazo de estudio...</div>;
+  }
+
+  if (isAuthError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
+        <div className="w-20 h-20 bg-[#ff3b30]/10 rounded-full flex items-center justify-center">
+          <LogIn className="w-10 h-10 text-[#ff3b30]" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-[#1c1c1e]">Inicia sesión para continuar</h2>
+          <p className="text-zinc-500 mt-2 max-w-md mx-auto">Tus repasos se guardan en la nube para asegurar que nunca pierdas tu progreso. Por favor, inicia sesión.</p>
+        </div>
+        <button 
+          onClick={() => router.push('/login')}
+          className="px-6 py-3 bg-[#007aff] text-white font-bold rounded-xl shadow-lg shadow-[#007aff]/30"
+        >
+          Ir a Iniciar Sesión
+        </button>
+      </div>
+    );
   }
 
   const isComplete = currentIndex >= dueCards.length;
