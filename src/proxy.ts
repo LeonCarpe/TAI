@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/server';
 import { NextResponse } from 'next/server';
 
-export async function proxy(request: any) {
+export default async function proxy(request: any) {
   const sessionCookie = request.cookies.get('better-auth.session_token') || 
                         request.cookies.get('__Secure-better-auth.session_token');
 
@@ -20,6 +20,6 @@ export async function proxy(request: any) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw\\.js|workbox-.*|manifest\\.json|icons/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }
