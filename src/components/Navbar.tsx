@@ -108,16 +108,48 @@ export default function Navbar() {
           {isInstallable && (
             <button
               onClick={handleInstallClick}
-              className="flex items-center gap-2 bg-[#007aff] hover:bg-[#0062cc] text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl shadow-sm transition-all duration-200 active:scale-95"
+              className="hidden sm:flex items-center gap-2 bg-[#007aff] hover:bg-[#0062cc] text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl shadow-sm transition-all duration-200 active:scale-95"
               title="Instalar aplicación"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Instalar App</span>
+              <span>Instalar App</span>
             </button>
           )}
 
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden p-2 bg-black/[0.04] text-[#1c1c1e] rounded-xl hover:bg-black/[0.08] transition-colors"
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Menu */}
+      {mobileOpen && (
+        <nav className="md:hidden mt-4 bg-white/90 backdrop-blur-xl border border-black/[0.08] rounded-2xl p-2 shadow-lg flex flex-col gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-[#007aff]/10 text-[#007aff]'
+                    : 'text-zinc-600 hover:bg-black/[0.04] hover:text-[#1c1c1e]'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#007aff]' : 'text-zinc-400'}`} />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }
