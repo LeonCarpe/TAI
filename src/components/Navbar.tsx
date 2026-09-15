@@ -114,41 +114,8 @@ export default function Navbar() {
             </button>
           )}
 
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-xl bg-black/[0.04] text-zinc-700 hover:text-black border border-black/[0.06]"
-            aria-label="Abrir menú"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile Drawer Menu */}
-      {mobileOpen && (
-        <div className="md:hidden mt-2 p-2 bg-white rounded-2xl border border-black/[0.08] space-y-1 shadow-lg">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-all ${
-                  isActive
-                    ? 'bg-[#007aff] text-white'
-                    : 'text-zinc-700 hover:bg-zinc-100'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-      )}
     </header>
   );
 }

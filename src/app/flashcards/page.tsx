@@ -1,151 +1,232 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, RotateCw, CheckCircle, Brain } from 'lucide-react';
 import flashcardsData from '@/data/flashcards.json';
 
+// Definición SM-2 Progress
+interface SM2Progress {
+  interval: number;
+  repetitions: number;
+  easeFactor: number;
+  nextReviewDate: string; // ISO string
+}
+
 export default function FlashcardsPage() {
-  const [cards, setCards] = useState(flashcardsData);
+  const [dueCards, setDueCards] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [studiedCount, setStudiedCount] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [stats, setStats] = useState({ new: 0, review: 0, done: 0 });
 
-  const currentCard = cards[currentIndex];
+  useEffect(() => {
+    // Cargar progreso SM-2 de LocalStorage
+    const savedProgress = localStorage.getItem('tai_flashcards_progress');
+    const progressMap: Record<string, SM2Progress> = savedProgress ? JSON.parse(savedProgress) : {};
 
-  const nextCard = () => {
-    setIsFlipped(false);
-    if (currentIndex < cards.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    } else {
-      setCurrentIndex(0);
+    const today = new Date().toISOString().split('T')[0];
+
+    const cardsToStudy = [];
+    let newCount = 0;
+    let reviewCount = 0;
+    let doneCount = 0;
+
+    for (const card of flashcardsData) {
+      const p = progressMap[card.id];
+      if (!p) {
+        // Tarjeta nueva
+        cardsToStudy.push({ ...card, progress: null });
+        newCount++;
+      } else {
+        // Tarjeta en repaso
+        const reviewDate = p.nextReviewDate.split('T')[0];
+        if (reviewDate <= today) {
+          cardsToStudy.push({ ...card, progress: p });
+          reviewCount++;
+        } else {
+          doneCount++;
+        }
+      }
     }
-  };
 
-  const prevCard = () => {
-    setIsFlipped(false);
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
+    // Mezclar las tarjetas para la sesión
+    const shuffled = cardsToStudy.sort(() => Math.random() - 0.5);
+    
+    setDueCards(shuffled);
+    setStats({ new: newCount, review: reviewCount, done: doneCount });
+    setIsLoaded(true);
+  }, []);
+
+  const calculateSM2 = (quality: number, prev: SM2Progress | null): SM2Progress => {
+    let interval = prev ? prev.interval : 0;
+    let repetitions = prev ? prev.repetitions : 0;
+    let easeFactor = prev ? prev.easeFactor : 2.5;
+
+    if (quality >= 3) {
+      if (repetitions === 0) {
+        interval = 1;
+      } else if (repetitions === 1) {
+        interval = 6;
+      } else {
+        interval = Math.round(interval * easeFactor);
+      }
+      repetitions++;
     } else {
-      setCurrentIndex(cards.length - 1);
+      repetitions = 0;
+      interval = 1;
     }
+
+    easeFactor = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+    if (easeFactor < 1.3) easeFactor = 1.3;
+
+    const nextDate = new Date();
+    nextDate.setDate(nextDate.getDate() + interval);
+
+    return {
+      interval,
+      repetitions,
+      easeFactor,
+      nextReviewDate: nextDate.toISOString()
+    };
   };
 
-  const shuffleCards = () => {
+  const handleRating = (quality: number) => {
+    const currentCard = dueCards[currentIndex];
+    const newProgress = calculateSM2(quality, currentCard.progress);
+
+    // Guardar en localstorage
+    const savedProgress = localStorage.getItem('tai_flashcards_progress');
+    const progressMap: Record<string, SM2Progress> = savedProgress ? JSON.parse(savedProgress) : {};
+    
+    progressMap[currentCard.id] = newProgress;
+    localStorage.setItem('tai_flashcards_progress', JSON.stringify(progressMap));
+
+    // Actualizar estados
     setIsFlipped(false);
-    const shuffled = [...cards].sort(() => Math.random() - 0.5);
-    setCards(shuffled);
-    setCurrentIndex(0);
+    
+    if (quality < 3) {
+      // Si fue difícil, la metemos al final de la cola para repetirla hoy
+      setDueCards(prev => [...prev, { ...currentCard, progress: newProgress }]);
+    }
+    
+    setStats(prev => ({
+      ...prev,
+      done: prev.done + 1,
+      new: currentCard.progress ? prev.new : Math.max(0, prev.new - 1),
+      review: currentCard.progress ? Math.max(0, prev.review - 1) : prev.review
+    }));
+    
+    setCurrentIndex(prev => prev + 1);
   };
 
-  const handleRating = () => {
-    setStudiedCount(prev => prev + 1);
-    nextCard();
-  };
+  if (!isLoaded) {
+    return <div className="text-center py-20 text-zinc-500">Cargando mazo de estudio...</div>;
+  }
+
+  const isComplete = currentIndex >= dueCards.length;
 
   return (
-    <div className="space-y-8 max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-black/[0.06] pb-5">
-        <div>
-          <h1 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight flex items-center gap-3">
-            <Sparkles className="w-8 h-8 text-[#007aff]" />
-            Flashcards de Repaso
+    <div className="space-y-6 max-w-2xl mx-auto pb-8">
+      {/* Header & Stats */}
+      <div className="system-card p-6 rounded-3xl">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-extrabold text-[#1c1c1e] flex items-center gap-2">
+            <Brain className="w-6 h-6 text-[#007aff]" />
+            Repaso Espaciado (SM-2)
           </h1>
-          <p className="text-zinc-500 text-sm mt-1">
-            Tarjetas de memoria para repasar plazos legales, comandos y puertos de red.
-          </p>
         </div>
-
-        <button
-          onClick={shuffleCards}
-          className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-zinc-600 hover:text-black shadow-sm"
-          title="Mezclar tarjetas"
-        >
-          <Shuffle className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Progress */}
-      <div className="flex items-center justify-between text-xs text-zinc-500 font-semibold">
-        <span>Tarjeta {currentIndex + 1} de {cards.length}</span>
-        <span className="px-3 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] font-bold">
-          {currentCard.category}
-        </span>
-      </div>
-
-      {/* 3D Flip Card */}
-      <div
-        onClick={() => setIsFlipped(!isFlipped)}
-        className="w-full min-h-[300px] cursor-pointer perspective-1000"
-      >
-        <div className={`relative w-full min-h-[300px] rounded-3xl transition-transform duration-500 transform-style-3d ${
-          isFlipped ? 'rotate-y-180' : ''
-        }`}>
-          {/* Front Face */}
-          <div className="absolute inset-0 bg-white p-8 rounded-3xl border border-black/[0.08] flex flex-col justify-between backface-hidden shadow-lg">
-            <div className="text-xs text-[#007aff] font-bold uppercase tracking-wider">Pregunta / Concepto</div>
-            <div className="text-xl md:text-2xl font-bold text-[#1c1c1e] text-center py-8 leading-relaxed">
-              {currentCard.front}
-            </div>
-            <div className="text-center text-xs text-zinc-400 flex items-center justify-center gap-2">
-              <RotateCw className="w-4 h-4 text-[#007aff]" />
-              <span>Haz clic o pulsa para girar</span>
-            </div>
+        
+        <div className="flex items-center gap-4 text-xs font-semibold">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600">
+            <span>Nuevas: {stats.new}</span>
           </div>
-
-          {/* Back Face */}
-          <div className="absolute inset-0 bg-[#f2f2f7] p-8 rounded-3xl border border-[#007aff]/30 flex flex-col justify-between backface-hidden rotate-y-180 shadow-lg">
-            <div className="text-xs text-[#007aff] font-bold uppercase tracking-wider">Respuesta / Explicación</div>
-            <div className="text-base md:text-lg font-semibold text-[#1c1c1e] text-center py-6 leading-relaxed whitespace-pre-line">
-              {currentCard.back}
-            </div>
-            <div className="text-center text-xs text-zinc-500 font-semibold">
-              ¿Cómo lo has recordado?
-            </div>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-600">
+            <span>Repaso: {stats.review}</span>
+          </div>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-50 text-green-600">
+            <span>Completadas: {stats.done}</span>
           </div>
         </div>
       </div>
 
-      {/* Assessment Controls */}
-      {isFlipped && (
-        <div className="flex items-center justify-center gap-3 pt-2">
-          <button
-            onClick={handleRating}
-            className="flex-1 py-3 rounded-2xl bg-[#ff3b30]/10 border border-[#ff3b30]/30 text-[#ff3b30] text-xs font-bold hover:bg-[#ff3b30]/20 transition-all"
+      {isComplete ? (
+        <div className="system-card p-12 rounded-3xl text-center space-y-4">
+          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-10 h-10 text-green-500" />
+          </div>
+          <h2 className="text-2xl font-bold text-[#1c1c1e]">¡Todo al día!</h2>
+          <p className="text-zinc-500">Has repasado todas las tarjetas programadas para hoy. Vuelve mañana para continuar consolidando tu memoria.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Card Meta */}
+          <div className="flex justify-between items-center px-2 text-xs font-bold text-zinc-400">
+            <span>Tarjeta {currentIndex + 1} de {dueCards.length}</span>
+            <span className="text-[#007aff]">{dueCards[currentIndex].category}</span>
+          </div>
+
+          {/* 3D Flip Card */}
+          <div
+            onClick={() => setIsFlipped(!isFlipped)}
+            className="w-full min-h-[350px] cursor-pointer perspective-1000"
           >
-            Difícil (Repetir)
-          </button>
-          <button
-            onClick={handleRating}
-            className="flex-1 py-3 rounded-2xl bg-[#ff9500]/10 border border-[#ff9500]/30 text-[#ff9500] text-xs font-bold hover:bg-[#ff9500]/20 transition-all"
-          >
-            Duda (Normal)
-          </button>
-          <button
-            onClick={handleRating}
-            className="flex-1 py-3 rounded-2xl bg-[#34c759]/10 border border-[#34c759]/30 text-[#34c759] text-xs font-bold hover:bg-[#34c759]/20 transition-all"
-          >
-            Fácil (Dominado)
-          </button>
+            <div className={`relative w-full min-h-[350px] rounded-3xl transition-transform duration-500 transform-style-3d shadow-sm ${
+              isFlipped ? 'rotate-y-180' : ''
+            }`}>
+              {/* Front Face */}
+              <div className="absolute inset-0 bg-white p-8 rounded-3xl border border-black/[0.08] flex flex-col justify-between backface-hidden">
+                <div className="text-xs text-[#007aff] font-bold uppercase tracking-wider">Pregunta</div>
+                <div className="text-xl md:text-2xl font-bold text-[#1c1c1e] text-center py-8 leading-relaxed">
+                  {dueCards[currentIndex].front}
+                </div>
+                <div className="text-center text-xs text-zinc-400 flex items-center justify-center gap-2">
+                  <RotateCw className="w-4 h-4 text-[#007aff]" />
+                  <span>Toca para ver respuesta</span>
+                </div>
+              </div>
+
+              {/* Back Face */}
+              <div className="absolute inset-0 bg-[#f2f2f7] p-8 rounded-3xl border border-[#007aff]/30 flex flex-col justify-between backface-hidden rotate-y-180">
+                <div className="text-xs text-[#007aff] font-bold uppercase tracking-wider">Respuesta</div>
+                <div className="text-base md:text-lg font-semibold text-[#1c1c1e] text-center py-6 leading-relaxed whitespace-pre-line">
+                  {dueCards[currentIndex].back}
+                </div>
+                <div className="text-center text-xs text-zinc-500 font-semibold">
+                  Evalúa tu recuerdo
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Assessment Controls */}
+          {isFlipped && (
+            <div className="flex items-center justify-center gap-3 pt-4">
+              <button
+                onClick={(e) => { e.stopPropagation(); handleRating(1); }}
+                className="flex-1 py-4 rounded-2xl bg-[#ff3b30] text-white text-xs font-bold shadow-md hover:bg-[#d63328] transition-all"
+              >
+                Difícil<br/><span className="text-[10px] opacity-80">&lt; 1 día</span>
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); handleRating(3); }}
+                className="flex-1 py-4 rounded-2xl bg-[#ff9500] text-white text-xs font-bold shadow-md hover:bg-[#e08400] transition-all"
+              >
+                Normal<br/><span className="text-[10px] opacity-80">
+                  {dueCards[currentIndex].progress?.repetitions ? 'Días variados' : '1 día'}
+                </span>
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); handleRating(5); }}
+                className="flex-1 py-4 rounded-2xl bg-[#34c759] text-white text-xs font-bold shadow-md hover:bg-[#2eaf4f] transition-all"
+              >
+                Fácil<br/><span className="text-[10px] opacity-80">
+                  {dueCards[currentIndex].progress?.repetitions ? 'Mayor plazo' : '6 días'}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
       )}
-
-      {/* Navigation Buttons */}
-      <div className="flex items-center justify-between pt-4">
-        <button
-          onClick={prevCard}
-          className="px-4 py-2.5 rounded-xl bg-white border border-black/[0.08] text-zinc-700 text-xs font-semibold flex items-center gap-2 shadow-sm"
-        >
-          <ChevronLeft className="w-4 h-4" /> Anterior
-        </button>
-
-        <button
-          onClick={nextCard}
-          className="px-4 py-2.5 rounded-xl bg-[#007aff] hover:bg-[#0062cc] text-white text-xs font-semibold flex items-center gap-2 shadow-sm"
-        >
-          Siguiente <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
     </div>
   );
 }

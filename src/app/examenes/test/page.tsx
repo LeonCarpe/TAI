@@ -11,7 +11,11 @@ import {
   ArrowLeft, 
   ChevronLeft, 
   ChevronRight, 
-  Flag
+  Flag,
+  Pause,
+  Play,
+  Grid,
+  X
 } from 'lucide-react';
 import questionsData from '@/data/questions.json';
 
@@ -40,6 +44,14 @@ function TestExecutionContent() {
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [timeLeft, setTimeLeft] = useState<number>(100 * 60);
   const [isFinished, setIsFinished] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isGridOpen, setIsGridOpen] = useState(false);
+  
+  // Touch swipe state
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const minSwipeDistance = 50;
+
   const [scoreData, setScoreData] = useState<{
     correct: number;
     incorrect: number;
@@ -83,7 +95,7 @@ function TestExecutionContent() {
   }, [mode, topicParam, blockParam]);
 
   useEffect(() => {
-    if (isFinished) return;
+    if (isFinished || isPaused) return;
     const timer = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 1) {
@@ -96,7 +108,30 @@ function TestExecutionContent() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isFinished]);
+  }, [isFinished, isPaused]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEndHandler = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe && currentIndex < questions.length - 1) {
+      setCurrentIndex(prev => prev + 1);
+    }
+    if (isRightSwipe && currentIndex > 0) {
+      setCurrentIndex(prev => prev - 1);
+    }
+  };
 
   const selectAnswer = (optionIdx: number) => {
     if (isFinished) return;
@@ -147,6 +182,7 @@ function TestExecutionContent() {
 
     setScoreData(summary);
     setIsFinished(true);
+    setIsGridOpen(false);
 
     const existingErrors = localStorage.getItem('tai_failed_questions');
     let updatedErrors = failedIds;
@@ -186,134 +222,222 @@ function TestExecutionContent() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
+  const renderGridModal = () => (
+    <div className={`fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4 bg-black/40 backdrop-blur-sm transition-opacity ${isGridOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+      <div className={`bg-[#f2f2f7] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-transform ${isGridOpen ? 'translate-y-0' : 'translate-y-full sm:scale-95'}`}>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-lg font-bold text-[#1c1c1e]">Mapa del Examen</h3>
+          <button onClick={() => setIsGridOpen(false)} className="p-2 bg-black/[0.05] rounded-full text-zinc-500 hover:text-black">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        
+        <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 overflow-y-auto max-h-[50vh] pb-8 content-start">
+          {questions.map((_, idx) => {
+            const isAns = userAnswers[idx] !== undefined;
+            const isCur = idx === currentIndex;
+            const isFlg = flagged[idx];
+            return (
+              <button
+                key={idx}
+                onClick={() => { setCurrentIndex(idx); setIsGridOpen(false); }}
+                className={`aspect-square rounded-xl text-xs font-semibold flex items-center justify-center transition-all ${
+                  isCur
+                    ? 'bg-[#007aff] text-white ring-2 ring-[#007aff]/30'
+                    : isFlg
+                    ? 'bg-[#ff9500]/20 text-[#ff9500] border border-[#ff9500]/30'
+                    : isAns
+                    ? 'bg-zinc-200 text-[#1c1c1e]'
+                    : 'bg-white border border-black/[0.08] text-zinc-400 hover:bg-zinc-50'
+                }`}
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto pb-20 md:pb-0">
+      {renderGridModal()}
+      
       {/* Top Controls Bar */}
-      <div className="system-card p-4 rounded-2xl flex items-center justify-between gap-4">
+      <div className="system-card p-4 rounded-2xl flex items-center justify-between gap-2 md:gap-4 flex-wrap">
         <button
           onClick={() => router.push('/examenes')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-[#1c1c1e] transition-colors"
+          className="inline-flex items-center gap-1 md:gap-2 text-xs font-semibold text-zinc-500 hover:text-[#1c1c1e] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Salir</span>
+          <span className="hidden sm:inline">Salir</span>
         </button>
 
-        {/* Timer */}
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-black/[0.04] text-[#1c1c1e] font-mono text-sm font-semibold">
-          <Clock className="w-4 h-4 text-[#007aff]" />
-          <span>{formatTime(timeLeft)}</span>
+        {/* Timer & Pause */}
+        <div className="flex items-center gap-1">
+          <div className={`flex items-center gap-2 px-3.5 py-1.5 rounded-l-xl text-sm font-semibold font-mono ${isPaused ? 'bg-orange-100 text-orange-600' : 'bg-black/[0.04] text-[#1c1c1e]'}`}>
+            <Clock className="w-4 h-4" />
+            <span>{formatTime(timeLeft)}</span>
+          </div>
+          {!isFinished && (
+            <button 
+              onClick={() => setIsPaused(!isPaused)} 
+              className={`p-1.5 rounded-r-xl transition-colors ${isPaused ? 'bg-orange-100 text-orange-600 hover:bg-orange-200' : 'bg-black/[0.04] text-zinc-600 hover:text-black hover:bg-black/[0.08]'}`}
+              title={isPaused ? "Reanudar" : "Pausar"}
+            >
+              {isPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+            </button>
+          )}
         </div>
+        
+        {!isFinished && (
+          <button
+            onClick={() => setIsGridOpen(true)}
+            className="md:hidden flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black/[0.04] text-zinc-700 text-xs font-semibold"
+          >
+            <Grid className="w-4 h-4" />
+            <span>Mapa</span>
+          </button>
+        )}
 
         {!isFinished && (
           <button
             onClick={finishTest}
-            className="px-4 py-1.5 rounded-xl bg-[#34c759] hover:bg-[#30d158] text-white text-xs font-bold shadow-sm transition-all"
+            className="px-3 md:px-4 py-1.5 rounded-xl bg-[#34c759] hover:bg-[#30d158] text-white text-xs font-bold shadow-sm transition-all"
           >
-            Finalizar Examen
+            Finalizar
           </button>
         )}
       </div>
 
       {/* Main Execution / Results Screen */}
       {!isFinished ? (
-        <div className="system-card p-6 md:p-8 rounded-3xl space-y-6">
-          {/* Question Meta Header */}
-          <div className="flex items-center justify-between border-b border-black/[0.06] pb-4">
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#007aff]/10 text-[#007aff]">
-                Pregunta {currentIndex + 1} de {questions.length}
-              </span>
-              <span className="text-xs text-zinc-500">{currentQ.block}</span>
+        <div className="relative">
+          {/* Pause Overlay */}
+          {isPaused && (
+            <div className="absolute inset-0 z-10 bg-white/80 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center gap-4 border border-black/[0.08]">
+              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center">
+                <Pause className="w-8 h-8 text-orange-500" />
+              </div>
+              <h2 className="text-xl font-bold text-[#1c1c1e]">Examen en Pausa</h2>
+              <p className="text-zinc-500 text-sm">El cronómetro está detenido y las preguntas ocultas.</p>
+              <button
+                onClick={() => setIsPaused(false)}
+                className="mt-4 px-6 py-2.5 rounded-xl bg-[#007aff] text-white font-bold hover:bg-[#0062cc] shadow-sm transition-colors"
+              >
+                Reanudar Examen
+              </button>
+            </div>
+          )}
+
+          <div 
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEndHandler}
+            className={`system-card p-6 md:p-8 rounded-3xl space-y-6 transition-opacity ${isPaused ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}
+          >
+            {/* Question Meta Header */}
+            <div className="flex items-center justify-between border-b border-black/[0.06] pb-4">
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#007aff]/10 text-[#007aff]">
+                  Pregunta {currentIndex + 1} de {questions.length}
+                </span>
+                <span className="text-xs text-zinc-500 line-clamp-1 max-w-[200px] sm:max-w-full" title={currentQ.block}>{currentQ.block}</span>
+              </div>
+
+              <button
+                onClick={toggleFlag}
+                className={`p-2 rounded-xl transition-colors ${
+                  flagged[currentIndex]
+                    ? 'bg-[#ff9500]/15 text-[#ff9500]'
+                    : 'bg-black/[0.04] text-zinc-400 hover:text-zinc-700'
+                }`}
+                title="Marcar para revisión"
+              >
+                <Flag className="w-4 h-4" />
+              </button>
             </div>
 
-            <button
-              onClick={toggleFlag}
-              className={`p-2 rounded-xl transition-colors ${
-                flagged[currentIndex]
-                  ? 'bg-[#ff9500]/15 text-[#ff9500]'
-                  : 'bg-black/[0.04] text-zinc-400 hover:text-zinc-700'
-              }`}
-              title="Marcar para revisión"
-            >
-              <Flag className="w-4 h-4" />
-            </button>
-          </div>
+            {/* Question Prompt */}
+            <div className="space-y-4">
+              <h2 className="text-lg md:text-xl font-bold text-[#1c1c1e] leading-relaxed">
+                {currentQ.question}
+              </h2>
 
-          {/* Question Prompt */}
-          <div className="space-y-4">
-            <h2 className="text-lg md:text-xl font-bold text-[#1c1c1e] leading-relaxed">
-              {currentQ.question}
-            </h2>
-
-            {/* Options List */}
-            <div className="space-y-2.5 pt-2">
-              {currentQ.options.map((opt, optIdx) => {
-                const isSelected = userAnswers[currentIndex] === optIdx;
-                return (
-                  <button
-                    key={optIdx}
-                    onClick={() => selectAnswer(optIdx)}
-                    className={`w-full p-4 rounded-2xl border text-left text-sm font-medium transition-all flex items-center justify-between ${
-                      isSelected
-                        ? 'bg-[#007aff]/10 border-[#007aff] text-[#007aff] font-semibold'
-                        : 'bg-white border-black/[0.08] text-zinc-800 hover:bg-zinc-50'
-                    }`}
-                  >
-                    <span>{opt}</span>
-                    <div className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] font-bold ${
-                      isSelected ? 'bg-[#007aff] text-white border-[#007aff]' : 'border-zinc-300 text-zinc-400'
-                    }`}>
-                      {String.fromCharCode(65 + optIdx)}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Question Navigation Controls */}
-          <div className="flex items-center justify-between pt-4 border-t border-black/[0.06]">
-            <button
-              onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
-              disabled={currentIndex === 0}
-              className="px-4 py-2 rounded-xl bg-black/[0.05] text-zinc-700 text-xs font-semibold disabled:opacity-40 flex items-center gap-1"
-            >
-              <ChevronLeft className="w-4 h-4" /> Anterior
-            </button>
-
-            {/* Question Quick Selector Grid */}
-            <div className="hidden sm:flex gap-1 overflow-x-auto max-w-[300px] p-1">
-              {questions.map((_, idx) => {
-                const isAns = userAnswers[idx] !== undefined;
-                const isCur = idx === currentIndex;
-                const isFlg = flagged[idx];
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition-all ${
-                      isCur
-                        ? 'bg-[#007aff] text-white'
-                        : isFlg
-                        ? 'bg-[#ff9500]/20 text-[#ff9500]'
-                        : isAns
-                        ? 'bg-zinc-200 text-[#1c1c1e]'
-                        : 'bg-black/[0.04] text-zinc-400'
-                    }`}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
+              {/* Options List */}
+              <div className="space-y-2.5 pt-2">
+                {currentQ.options.map((opt, optIdx) => {
+                  const isSelected = userAnswers[currentIndex] === optIdx;
+                  return (
+                    <button
+                      key={optIdx}
+                      onClick={() => selectAnswer(optIdx)}
+                      className={`w-full p-4 rounded-2xl border text-left text-sm md:text-base font-medium transition-all flex items-center justify-between ${
+                        isSelected
+                          ? 'bg-[#007aff]/10 border-[#007aff] text-[#007aff] font-semibold ring-1 ring-[#007aff]/20'
+                          : 'bg-white border-black/[0.08] text-zinc-800 hover:bg-zinc-50 active:bg-zinc-100'
+                      }`}
+                    >
+                      <span className="pr-4">{opt}</span>
+                      <div className={`shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold ${
+                        isSelected ? 'bg-[#007aff] text-white border-[#007aff]' : 'border-zinc-300 text-zinc-400'
+                      }`}>
+                        {String.fromCharCode(65 + optIdx)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <button
-              onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
-              disabled={currentIndex === questions.length - 1}
-              className="px-4 py-2 rounded-xl bg-black/[0.05] text-zinc-700 text-xs font-semibold disabled:opacity-40 flex items-center gap-1"
-            >
-              Siguiente <ChevronRight className="w-4 h-4" />
-            </button>
+            {/* Question Navigation Controls */}
+            <div className="flex items-center justify-between pt-4 border-t border-black/[0.06]">
+              <button
+                onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
+                disabled={currentIndex === 0}
+                className="px-4 py-2 rounded-xl bg-black/[0.05] text-zinc-700 text-xs font-semibold disabled:opacity-40 flex items-center gap-1 active:bg-black/[0.1] transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" /> Anterior
+              </button>
+
+              {/* Desktop Question Quick Selector Grid */}
+              <div className="hidden md:flex gap-1 overflow-x-auto max-w-[400px] p-1">
+                {questions.map((_, idx) => {
+                  const isAns = userAnswers[idx] !== undefined;
+                  const isCur = idx === currentIndex;
+                  const isFlg = flagged[idx];
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`shrink-0 w-8 h-8 rounded-lg text-xs font-semibold flex items-center justify-center transition-all ${
+                        isCur
+                          ? 'bg-[#007aff] text-white ring-2 ring-[#007aff]/30'
+                          : isFlg
+                          ? 'bg-[#ff9500]/20 text-[#ff9500]'
+                          : isAns
+                          ? 'bg-zinc-200 text-[#1c1c1e]'
+                          : 'bg-black/[0.04] text-zinc-400 hover:bg-black/[0.08]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
+                disabled={currentIndex === questions.length - 1}
+                className="px-4 py-2 rounded-xl bg-black/[0.05] text-zinc-700 text-xs font-semibold disabled:opacity-40 flex items-center gap-1 active:bg-black/[0.1] transition-colors"
+              >
+                Siguiente <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="md:hidden text-center mt-2 opacity-50 text-[10px] uppercase font-bold tracking-widest text-zinc-400">
+              {currentIndex > 0 ? '← Desliza ' : ''}Desliza para cambiar{currentIndex < questions.length - 1 ? ' →' : ''}
+            </div>
           </div>
         </div>
       ) : (
@@ -326,7 +450,7 @@ function TestExecutionContent() {
               : 'bg-[#ff3b30]/10 border-[#ff3b30]/30'
           }`}>
             <div className="space-y-2 text-center md:text-left">
-              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-block ${
                 scoreData?.passed ? 'bg-[#34c759]/20 text-[#34c759]' : 'bg-[#ff3b30]/20 text-[#ff3b30]'
               }`}>
                 {scoreData?.passed ? '¡Apto! - Examen Superado' : 'No Apto - Necesita Repaso'}
@@ -335,7 +459,7 @@ function TestExecutionContent() {
                 Nota Ponderada: <span className="text-[#007aff]">{scoreData?.netScore}</span> / {questions.length}
               </h2>
               <p className="text-zinc-600 text-xs">
-                Fórmula de puntuación oficial AGE: Aciertos - (Fallos / 3).
+                Aciertos: {scoreData?.correct} | Fallos: {scoreData?.incorrect} | Blancas: {scoreData?.unanswered}
               </p>
             </div>
 
@@ -365,11 +489,11 @@ function TestExecutionContent() {
                       : 'bg-[#ff3b30]/5 border-[#ff3b30]/30'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                     <h4 className="text-sm font-bold text-[#1c1c1e]">
                       {idx + 1}. {q.question}
                     </h4>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold self-start sm:self-auto shrink-0 ${
                       isCorrect
                         ? 'bg-[#34c759]/20 text-[#34c759]'
                         : isUnanswered
@@ -389,7 +513,7 @@ function TestExecutionContent() {
                       return (
                         <div
                           key={optIdx}
-                          className={`p-3 rounded-xl text-xs font-medium border flex items-center justify-between ${
+                          className={`p-3 rounded-xl text-xs sm:text-sm font-medium border flex items-center justify-between ${
                             isCorrectChoice
                               ? 'bg-[#34c759]/15 border-[#34c759]/40 text-[#1c1c1e] font-semibold'
                               : isUserChoice
@@ -397,9 +521,9 @@ function TestExecutionContent() {
                               : 'bg-white border-black/[0.06] text-zinc-600'
                           }`}
                         >
-                          <span>{opt}</span>
-                          {isCorrectChoice && <CheckCircle2 className="w-4 h-4 text-[#34c759]" />}
-                          {isUserChoice && !isCorrectChoice && <XCircle className="w-4 h-4 text-[#ff3b30]" />}
+                          <span className="pr-3">{opt}</span>
+                          {isCorrectChoice && <CheckCircle2 className="w-5 h-5 text-[#34c759] shrink-0" />}
+                          {isUserChoice && !isCorrectChoice && <XCircle className="w-5 h-5 text-[#ff3b30] shrink-0" />}
                         </div>
                       );
                     })}
@@ -407,7 +531,7 @@ function TestExecutionContent() {
 
                   {/* Explanation */}
                   {q.explanation && (
-                    <div className="mt-3 p-3 rounded-xl bg-[#007aff]/5 border border-[#007aff]/20 text-xs text-[#007aff]">
+                    <div className="mt-3 p-3 rounded-xl bg-[#007aff]/5 border border-[#007aff]/20 text-xs sm:text-sm text-[#007aff] leading-relaxed">
                       <strong>Justificación:</strong> {q.explanation}
                     </div>
                   )}
