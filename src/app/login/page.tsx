@@ -78,11 +78,11 @@ export default function LoginPage() {
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-3xl border border-black/[0.08] shadow-lg">
         <div className="text-center">
-          <div className="mx-auto w-12 h-12 bg-[#007aff] rounded-2xl flex items-center justify-center shadow-lg shadow-[#007aff]/30 mb-4">
-            <GraduationCap className="w-7 h-7 text-white" />
+          <div className="mx-auto w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg shadow-[#007aff]/30 mb-4 overflow-hidden border border-black/[0.08]">
+            <img src="/logo.png" alt="TAI Oposición Logo" className="w-full h-full object-cover" />
           </div>
           <h2 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight">
-            TAI Ops Studio
+            TAI Oposición
           </h2>
           <p className="mt-2 text-sm text-zinc-500">
             Inicia sesión para sincronizar tu progreso
