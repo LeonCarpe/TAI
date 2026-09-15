@@ -24,6 +24,12 @@ export default function LoginPage() {
         callbackURL: '/',
       });
       
+      if (res?.error) {
+        setError(res.error.message || 'Error al iniciar sesión con Google');
+        setLoading(false);
+        return;
+      }
+      
       if (res?.data?.url) {
         window.location.href = res.data.url;
       }
