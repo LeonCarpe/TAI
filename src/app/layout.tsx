@@ -4,13 +4,13 @@ import BottomNav from '@/components/BottomNav';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TAI Ops Studio - Plataforma de Estudio Oposición TAI AGE 2026',
+  title: 'TAI Oposicion - Plataforma de Estudio Oposición TAI AGE 2026',
   description: 'Plataforma interactiva de estudio, simuladores de examen, temario completo y tarjetas de repaso para el cuerpo de Técnicos Auxiliares de Informática de la Administración del Estado.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'TAI Ops Studio',
+    title: 'TAI Oposicion',
   },
 };
 
@@ -37,7 +37,7 @@ export default function RootLayout({
         </main>
 
         <footer className="border-t border-black/[0.06] bg-white py-6 px-4 text-center text-xs text-zinc-500 mb-16 md:mb-0">
-          <p>© 2026 TAI Ops Studio. Diseñado para la oposición a Técnico Auxiliar de Informática de la AGE.</p>
+          <p>© 2026 TAI Oposicion. Diseñado para la oposición a Técnico Auxiliar de Informática de la AGE.</p>
         </footer>
         
         <BottomNav />
