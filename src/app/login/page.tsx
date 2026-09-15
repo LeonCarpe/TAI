@@ -4,9 +4,7 @@ import React, { useState } from 'react';
 import { createAuthClient } from '@neondatabase/auth/next';
 import { GraduationCap } from 'lucide-react';
 
-const authClient = createAuthClient({
-  baseURL: "https://www.taioposicion.com/api/auth"
-});
+const authClient = createAuthClient();
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
