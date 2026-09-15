@@ -6,7 +6,30 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'TAI Oposicion - Plataforma de Estudio Oposición TAI AGE 2026',
   description: 'Plataforma interactiva de estudio, simuladores de examen, temario completo y tarjetas de repaso para el cuerpo de Técnicos Auxiliares de Informática de la Administración del Estado.',
+  keywords: ['TAI', 'Oposición TAI', 'AGE', 'Técnico Auxiliar de Informática', 'Test TAI', 'Temario TAI', 'Oposiciones Informática'],
   manifest: '/manifest.json',
+  openGraph: {
+    title: 'TAI Oposición - Preparación AGE 2026',
+    description: 'La mejor plataforma para preparar tu oposición a Técnico Auxiliar de Informática del Estado. Test, temario y simulacros.',
+    url: 'https://www.taioposicion.com',
+    siteName: 'TAI Oposición',
+    images: [
+      {
+        url: '/icons/icon-512x512.png',
+        width: 512,
+        height: 512,
+        alt: 'TAI Oposición Logo',
+      }
+    ],
+    locale: 'es_ES',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'TAI Oposición - Preparación AGE',
+    description: 'Plataforma de preparación para las oposiciones TAI.',
+    images: ['/icons/icon-512x512.png'],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
