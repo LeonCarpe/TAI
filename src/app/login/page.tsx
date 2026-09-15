@@ -19,10 +19,14 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await authClient.signIn.social({
+      const res = await authClient.signIn.social({
         provider: 'google',
         callbackURL: '/',
       });
+      
+      if (res?.data?.url) {
+        window.location.href = res.data.url;
+      }
     } catch (err: any) {
       setError(err.message || 'Error al conectar con Google');
       setLoading(false);
