@@ -113,15 +113,6 @@ export default function Home() {
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
-            {!session && (
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1c1c1e] hover:bg-black text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all duration-150 active:scale-[0.98]"
-              >
-                <User className="w-4 h-4" />
-                <span>Crear Cuenta / Entrar</span>
-              </Link>
-            )}
             <Link
               href="/examenes?mode=simulacro"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#007aff] hover:bg-[#0062cc] text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all duration-150 active:scale-[0.98]"

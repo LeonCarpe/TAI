@@ -1,9 +1,20 @@
 import { auth } from '@/lib/auth/server';
+import { NextResponse } from 'next/server';
 
 export async function proxy(request: any) {
-  // If no auth middleware is required for all routes, just pass through.
-  // Neon's `auth.middleware()` can be used to protect specific routes.
-  // We will leave it basic and let the client handle auth redirection for now.
+  const sessionCookie = request.cookies.get('better-auth.session_token') || 
+                        request.cookies.get('__Secure-better-auth.session_token');
+
+  const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith('/login') || pathname.startsWith('/api/')) {
+    return auth.middleware(request);
+  }
+
+  if (!sessionCookie) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+
   return auth.middleware(request);
 }
 
