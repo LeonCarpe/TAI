@@ -62,36 +62,47 @@ function TestExecutionContent() {
   } | null>(null);
 
   useEffect(() => {
-    let filtered = [...questionsData];
+    async function loadQuestions() {
+      let filtered = [...questionsData];
 
-    if (mode === 'topic' && topicParam) {
-      filtered = filtered.filter(q => q.topicId === topicParam);
-    } else if (blockParam && blockParam !== 'Todos') {
-      filtered = filtered.filter(q => q.block === blockParam);
-    } else if (mode === 'errors') {
-      const savedErrors = localStorage.getItem('tai_failed_questions');
-      if (savedErrors) {
-        const errorIds: string[] = JSON.parse(savedErrors);
-        filtered = filtered.filter(q => errorIds.includes(q.id));
+      if (mode === 'topic' && topicParam) {
+        filtered = filtered.filter(q => q.topicId === topicParam);
+      } else if (blockParam && blockParam !== 'Todos') {
+        filtered = filtered.filter(q => q.block === blockParam);
+      } else if (mode === 'errors') {
+        try {
+          const res = await fetch('/api/tests/failed');
+          if (res.ok) {
+            const data = await res.json();
+            if (data.failed) {
+              const errorIds = data.failed.filter((f: any) => !f.resolved).map((f: any) => f.question_id);
+              filtered = filtered.filter(q => errorIds.includes(q.id));
+            }
+          }
+        } catch (e) {
+          console.error("Error fetching failed questions", e);
+        }
       }
-    }
 
-    const shuffled = filtered.sort(() => 0.5 - Math.random());
+      const shuffled = filtered.sort(() => 0.5 - Math.random());
+      
+      let selected: Question[] = [];
+      if (mode === 'simulacro') {
+        selected = shuffled.slice(0, 85);
+      } else if (mode === 'random') {
+        selected = shuffled.slice(0, 20);
+      } else {
+        selected = shuffled.slice(0, 40);
+      }
+
+      if (selected.length === 0) {
+        selected = questionsData.slice(0, 20);
+      }
+
+      setQuestions(selected);
+    }
     
-    let selected: Question[] = [];
-    if (mode === 'simulacro') {
-      selected = shuffled.slice(0, 85);
-    } else if (mode === 'random') {
-      selected = shuffled.slice(0, 20);
-    } else {
-      selected = shuffled.slice(0, 40);
-    }
-
-    if (selected.length === 0) {
-      selected = questionsData.slice(0, 20);
-    }
-
-    setQuestions(selected);
+    loadQuestions();
   }, [mode, topicParam, blockParam]);
 
   useEffect(() => {
@@ -148,11 +159,12 @@ function TestExecutionContent() {
     }));
   };
 
-  const finishTest = () => {
+  const finishTest = async () => {
     let correct = 0;
     let incorrect = 0;
     let unanswered = 0;
     const failedIds: string[] = [];
+    const correctIds: string[] = [];
 
     questions.forEach((q, idx) => {
       const ans = userAnswers[idx];
@@ -160,6 +172,7 @@ function TestExecutionContent() {
         unanswered++;
       } else if (ans === q.correctAnswer) {
         correct++;
+        correctIds.push(q.id);
       } else {
         incorrect++;
         failedIds.push(q.id);
@@ -184,23 +197,22 @@ function TestExecutionContent() {
     setIsFinished(true);
     setIsGridOpen(false);
 
-    const existingErrors = localStorage.getItem('tai_failed_questions');
-    let updatedErrors = failedIds;
-    if (existingErrors) {
-      const prevErrors: string[] = JSON.parse(existingErrors);
-      updatedErrors = Array.from(new Set([...prevErrors, ...failedIds]));
+    try {
+      await fetch('/api/tests/history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode,
+          scorePercent,
+          netScore: summary.netScore,
+          totalQuestions: questions.length,
+          failedIds,
+          correctIds
+        })
+      });
+    } catch (e) {
+      console.error("Failed to save history", e);
     }
-    localStorage.setItem('tai_failed_questions', JSON.stringify(updatedErrors));
-
-    const history = JSON.parse(localStorage.getItem('tai_test_history') || '[]');
-    history.push({
-      date: new Date().toISOString(),
-      mode,
-      scorePercent,
-      netScore: summary.netScore,
-      totalQuestions: questions.length
-    });
-    localStorage.setItem('tai_test_history', JSON.stringify(history));
 
     if (passed) {
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
