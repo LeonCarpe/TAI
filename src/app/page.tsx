@@ -67,28 +67,28 @@ export default function Home() {
       title: 'Bloque I: Organización del Estado y Administración Pública',
       description: 'Constitución Española, TREBEP, Ley 39/2015, Transparencia, LOPD, ENS y ENI.',
       icon: ShieldCheck,
-      count: topicsData.filter(t => t.block === 'Bloque I').length
+      count: topicsData.filter(t => t.block === 1).length
     },
     {
       id: 'Bloque II',
       title: 'Bloque II: Tecnología Básica y Sistemas Operativos',
       description: 'Informática básica, Periféricos, Estructuras de Datos, Windows y Linux.',
       icon: Zap,
-      count: topicsData.filter(t => t.block === 'Bloque II').length
+      count: topicsData.filter(t => t.block === 2).length
     },
     {
       id: 'Bloque III',
       title: 'Bloque III: Desarrollo de Sistemas',
       description: 'BBDD, SQL, POO, UML, Java EE, .NET, Web, Accesibilidad y Git.',
       icon: Database,
-      count: topicsData.filter(t => t.block === 'Bloque III').length
+      count: topicsData.filter(t => t.block === 3).length
     },
     {
       id: 'Bloque IV',
       title: 'Bloque IV: Sistemas, Redes y Seguridad',
       description: 'Administración SO, BBDD, Correo, Contenedores Docker, TCP/IP, VPN y Seguridad.',
       icon: Network,
-      count: topicsData.filter(t => t.block === 'Bloque IV').length
+      count: topicsData.filter(t => t.block === 4).length
     }
   ];
 

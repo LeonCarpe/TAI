@@ -89,8 +89,9 @@ function TemarioContent() {
       {/* Structured Sections by Block */}
       <div className="space-y-10">
         {activeBlocks.map((blockName) => {
+          const blockNumber = blockName === 'Bloque I' ? 1 : blockName === 'Bloque II' ? 2 : blockName === 'Bloque III' ? 3 : 4;
           const blockTopics = topicsData.filter(t => {
-            const matchesBlock = t.block === blockName;
+            const matchesBlock = t.block === blockNumber;
             const matchesSearch = t.title.toLowerCase().includes(search.toLowerCase()) || 
                                   t.id.toLowerCase().includes(search.toLowerCase());
             return matchesBlock && matchesSearch;
