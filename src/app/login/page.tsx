@@ -31,10 +31,7 @@ export default function LoginPage() {
       }
       
       if (res?.data?.url) {
-        alert("Redirecting to: " + res.data.url);
         window.location.href = res.data.url;
-      } else {
-        alert("Success but no URL returned. Data: " + JSON.stringify(res.data));
       }
     } catch (err: any) {
       setError(err.message || 'Error al conectar con Google');
