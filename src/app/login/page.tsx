@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { createAuthClient } from '@neondatabase/auth/next';
 import { GraduationCap } from 'lucide-react';
 
 const authClient = createAuthClient();
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -14,6 +17,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
+
+  useEffect(() => {
+    if (session) {
+      router.push('/');
+    }
+  }, [session, router]);
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -49,19 +58,27 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
+      let res;
       if (isSignUp) {
-        await authClient.signUp.email({
+        res = await authClient.signUp.email({
           email,
           password,
           name: email.split('@')[0], // Basic name from email
           callbackURL: '/',
         });
       } else {
-        await authClient.signIn.email({
+        res = await authClient.signIn.email({
           email,
           password,
           callbackURL: '/',
         });
+      }
+
+      if (res?.error) {
+        setError(res.error.message || 'Error en la autenticación por email');
+        setLoading(false);
+      } else {
+        window.location.href = '/';
       }
     } catch (err: any) {
       setError(err.message || 'Error en la autenticación por email');
