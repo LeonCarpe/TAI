@@ -15,7 +15,8 @@ import {
   Download, 
   Home,
   GraduationCap,
-  User
+  User,
+  ShieldCheck
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -71,6 +72,14 @@ export default function Navbar() {
       icon: User 
     },
   ];
+
+  if (session?.user?.role === 'admin') {
+    navItems.push({
+      href: '/admin',
+      label: 'Admin',
+      icon: ShieldCheck
+    });
+  }
 
   return (
     <header className="sticky top-0 z-50 glass-panel border-b border-black/[0.08] px-4 lg:px-8 py-2.5">
