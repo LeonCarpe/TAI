@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins/admin";
 import { Pool } from "pg";
 
 const pool = new Pool({
@@ -18,4 +19,7 @@ export const auth = betterAuth({
   },
   baseURL: process.env.BETTER_AUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'),
   secret: process.env.BETTER_AUTH_SECRET || 'super_secret_tai_ops_studio_key_2026',
+  plugins: [
+    admin()
+  ]
 });
