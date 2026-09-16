@@ -40,12 +40,12 @@ function ExamenesContent() {
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="border-b border-white/10 pb-5 space-y-2">
-        <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+      <div className="border-b border-black/[0.06] pb-5 space-y-2">
+        <h1 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight flex items-center gap-3">
           <CheckSquare className="w-8 h-8 text-[#0a84ff]" />
           Simuladores y Banco de Tests TAI
         </h1>
-        <p className="text-zinc-400 text-sm">
+        <p className="text-zinc-500 text-sm">
           Más de {questionsData.length.toLocaleString()} preguntas de exámenes oficiales de la AGE y test normativos.
         </p>
       </div>
@@ -58,7 +58,7 @@ function ExamenesContent() {
           className={`p-6 rounded-3xl border cursor-pointer transition-all ${
             selectedMode === 'simulacro'
               ? 'bg-[#0a84ff]/15 border-[#0a84ff] shadow-xl shadow-[#0a84ff]/10'
-              : 'glass-card hover:border-white/20'
+              : 'system-card hover:border-black/[0.12]'
           }`}
         >
           <div className="flex items-start justify-between">
@@ -66,8 +66,8 @@ function ExamenesContent() {
               <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0a84ff]/20 text-[#64d2ff] border border-[#0a84ff]/30">
                 Recomendado
               </span>
-              <h3 className="text-lg font-bold text-white">Simulacro Oficial TAI</h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#1c1c1e]">Simulacro Oficial TAI</h3>
+              <p className="text-xs text-zinc-500 leading-relaxed">
                 80 preguntas oficiales + 5 de reserva, temporizador real de 100 minutos y cálculo de nota oficial (Acierto +1, fallo -0.33).
               </p>
             </div>
@@ -83,7 +83,7 @@ function ExamenesContent() {
           className={`p-6 rounded-3xl border cursor-pointer transition-all ${
             selectedMode === 'random'
               ? 'bg-[#bf5af2]/15 border-[#bf5af2] shadow-xl shadow-[#bf5af2]/10'
-              : 'glass-card hover:border-white/20'
+              : 'system-card hover:border-black/[0.12]'
           }`}
         >
           <div className="flex items-start justify-between">
@@ -91,8 +91,8 @@ function ExamenesContent() {
               <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#bf5af2]/20 text-[#bf5af2] border border-[#bf5af2]/30">
                 Rápido · 20 Preguntas
               </span>
-              <h3 className="text-lg font-bold text-white">Test Aleatorio</h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#1c1c1e]">Test Aleatorio</h3>
+              <p className="text-xs text-zinc-500 leading-relaxed">
                 20 preguntas mezcladas de todos los bloques para repasar conceptos clave en poco tiempo.
               </p>
             </div>
@@ -108,7 +108,7 @@ function ExamenesContent() {
           className={`p-6 rounded-3xl border cursor-pointer transition-all ${
             selectedMode === 'topic'
               ? 'bg-[#30d158]/15 border-[#30d158] shadow-xl shadow-[#30d158]/10'
-              : 'glass-card hover:border-white/20'
+              : 'system-card hover:border-black/[0.12]'
           }`}
         >
           <div className="flex items-start justify-between">
@@ -116,8 +116,8 @@ function ExamenesContent() {
               <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#30d158]/20 text-[#30d158] border border-[#30d158]/30">
                 Por Tema
               </span>
-              <h3 className="text-lg font-bold text-white">Test por Tema</h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#1c1c1e]">Test por Tema</h3>
+              <p className="text-xs text-zinc-500 leading-relaxed">
                 Selecciona un tema concreto del temario para evaluar tu nivel y afianzar la materia.
               </p>
             </div>
@@ -133,7 +133,7 @@ function ExamenesContent() {
           className={`p-6 rounded-3xl border cursor-pointer transition-all ${
             selectedMode === 'errors'
               ? 'bg-[#ffd60a]/15 border-[#ffd60a] shadow-xl shadow-[#ffd60a]/10'
-              : 'glass-card hover:border-white/20'
+              : 'system-card hover:border-black/[0.12]'
           }`}
         >
           <div className="flex items-start justify-between">
@@ -141,8 +141,8 @@ function ExamenesContent() {
               <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#ffd60a]/20 text-[#ffd60a] border border-[#ffd60a]/30">
                 Repaso Intensivo
               </span>
-              <h3 className="text-lg font-bold text-white">Cuaderno de Errores</h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#1c1c1e]">Cuaderno de Errores</h3>
+              <p className="text-xs text-zinc-500 leading-relaxed">
                 Repite únicamente aquellas preguntas que has fallado previamente en simulacros anteriores.
               </p>
             </div>
@@ -155,12 +155,12 @@ function ExamenesContent() {
 
       {/* Mode Configurations */}
       {selectedMode === 'topic' && (
-        <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-4">
-          <label className="block text-sm font-bold text-zinc-200">Selecciona el tema para el test:</label>
+        <div className="system-card p-6 rounded-3xl border border-black/[0.06] space-y-4">
+          <label className="block text-sm font-bold text-[#1c1c1e]">Selecciona el tema para el test:</label>
           <select
             value={selectedTopic}
             onChange={(e) => setSelectedTopic(e.target.value)}
-            className="w-full p-3 bg-[#1c1c1e] border border-white/10 rounded-2xl text-sm text-zinc-200 focus:outline-none focus:border-[#0a84ff]"
+            className="w-full p-3 bg-white border border-black/[0.12] rounded-2xl text-sm text-[#1c1c1e] focus:outline-none focus:border-[#007aff]"
           >
             {topicsData.map((t) => (
               <option key={t.id} value={t.id}>
@@ -172,8 +172,8 @@ function ExamenesContent() {
       )}
 
       {selectedMode === 'random' && (
-        <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-4">
-          <label className="block text-sm font-bold text-zinc-200">Filtrar preguntas por bloque (opcional):</label>
+        <div className="system-card p-6 rounded-3xl border border-black/[0.06] space-y-4">
+          <label className="block text-sm font-bold text-[#1c1c1e]">Filtrar preguntas por bloque (opcional):</label>
           <div className="flex flex-wrap gap-2">
             {['Todos', 'Bloque I', 'Bloque II', 'Bloque III', 'Bloque IV'].map(b => (
               <button
@@ -181,8 +181,8 @@ function ExamenesContent() {
                 onClick={() => setSelectedBlockFilter(b)}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                   selectedBlockFilter === b
-                    ? 'bg-[#0a84ff] text-white'
-                    : 'bg-[#1c1c1e] text-zinc-400 border border-white/10'
+                    ? 'bg-[#007aff] text-white'
+                    : 'bg-white text-zinc-500 border border-black/[0.12]'
                 }`}
               >
                 {b}
