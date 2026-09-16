@@ -21,9 +21,7 @@ import {
 import topicsData from '@/data/topics.json';
 import questionsData from '@/data/questions.json';
 
-import { createAuthClient } from '@neondatabase/auth/next';
-
-const authClient = createAuthClient();
+import { authClient } from '@/lib/auth/client';
 
 export default function Home() {
   const { data: session } = authClient.useSession();
