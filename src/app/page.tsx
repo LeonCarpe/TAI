@@ -181,7 +181,7 @@ export default function Home() {
             </div>
             <h3 className="text-base font-bold text-[#1c1c1e] group-hover:text-[#007aff] transition-colors">Temario Completo</h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              64 temas limpios en Markdown con índice de contenidos y tiempo de lectura.
+              33 temas limpios en Markdown con índice de contenidos y tiempo de lectura.
             </p>
           </div>
           <div className="pt-4 flex items-center text-xs font-semibold text-[#007aff]">
