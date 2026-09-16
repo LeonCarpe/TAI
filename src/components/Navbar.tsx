@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { createAuthClient } from '@neondatabase/auth/next';
 import { 
   BookOpen, 
   CheckSquare, 
@@ -17,8 +18,11 @@ import {
   User
 } from 'lucide-react';
 
+const authClient = createAuthClient();
+
 export default function Navbar() {
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstallable, setIsInstallable] = useState(false);
@@ -57,7 +61,11 @@ export default function Navbar() {
     { href: '/esquemas', label: 'Esquemas', icon: Layers },
     { href: '/flashcards', label: 'Flashcards', icon: Sparkles },
     { href: '/estadisticas', label: 'Métricas', icon: BarChart3 },
-    { href: '/login', label: 'Perfil', icon: User },
+    { 
+      href: session ? '/perfil' : '/login', 
+      label: session?.user?.name ? session.user.name : (session ? 'Perfil' : 'Acceder'), 
+      icon: User 
+    },
   ];
 
   return (
