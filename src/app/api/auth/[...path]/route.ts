@@ -8,7 +8,10 @@ export async function GET(req: NextRequest, ctx: any) {
 }
 
 export async function POST(req: NextRequest, ctx: any) {
-  return handlers.POST(req, ctx);
+  console.log("POST request received in auth API:", req.url);
+  const response = await handlers.POST(req, ctx);
+  console.log("Response status from handlers.POST:", response.status);
+  return response;
 }
 
 export async function OPTIONS(req: NextRequest) {
