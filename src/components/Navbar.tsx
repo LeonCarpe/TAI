@@ -28,8 +28,14 @@ export default function Navbar() {
   const [isInstallable, setIsInstallable] = useState(false);
 
   useEffect(() => {
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').catch((err) => console.log('SW reg error:', err));
+    // Unregister any existing service workers that might be causing caching issues
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (let registration of registrations) {
+          registration.unregister();
+          console.log('Service Worker unregistered successfully');
+        }
+      }).catch((err) => console.log('SW unregistration error:', err));
     }
 
     const handleBeforeInstallPrompt = (e: any) => {
