@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createAuthClient } from '@neondatabase/auth/next';
+import { authClient } from '@/lib/auth/client';
 import { 
   BookOpen, 
   CheckSquare, 
@@ -17,8 +17,6 @@ import {
   GraduationCap,
   User
 } from 'lucide-react';
-
-const authClient = createAuthClient();
 
 export default function Navbar() {
   const pathname = usePathname();

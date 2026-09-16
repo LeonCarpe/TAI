@@ -11,10 +11,8 @@ export interface TopicProgress {
 }
 
 export async function getTopicProgress(topicId: string): Promise<TopicProgress | null> {
-  const { data: session } = await auth.getSession({
-    fetchOptions: {
-      headers: await headers()
-    }
+  const session = await auth.api.getSession({
+    headers: await headers()
   });
 
   if (!session?.user) {
@@ -43,10 +41,8 @@ export async function getTopicProgress(topicId: string): Promise<TopicProgress |
 }
 
 export async function saveTopicProgress(topicId: string, progress: TopicProgress) {
-  const { data: session } = await auth.getSession({
-    fetchOptions: {
-      headers: await headers()
-    }
+  const session = await auth.api.getSession({
+    headers: await headers()
   });
 
   if (!session?.user) {

@@ -7,10 +7,8 @@ import { neon } from '@neondatabase/serverless';
 import LogoutButton from '@/components/LogoutButton';
 
 export default async function PerfilPage() {
-  const { data: session } = await auth.getSession({
-    fetchOptions: {
-      headers: await headers()
-    }
+  const session = await auth.api.getSession({
+    headers: await headers()
   });
 
   if (!session?.user) {

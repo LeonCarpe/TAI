@@ -12,10 +12,8 @@ export interface SM2Progress {
 }
 
 export async function getFlashcardProgress() {
-  const { data: session } = await auth.getSession({
-    fetchOptions: {
-      headers: await headers()
-    }
+  const session = await auth.api.getSession({
+    headers: await headers()
   });
 
   if (!session?.user) {
@@ -43,10 +41,8 @@ export async function getFlashcardProgress() {
 }
 
 export async function saveFlashcardProgress(flashcardId: string, progress: SM2Progress) {
-  const { data: session } = await auth.getSession({
-    fetchOptions: {
-      headers: await headers()
-    }
+  const session = await auth.api.getSession({
+    headers: await headers()
   });
 
   if (!session?.user) {

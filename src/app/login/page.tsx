@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createAuthClient } from '@neondatabase/auth/next';
 import { GraduationCap } from 'lucide-react';
-
-const authClient = createAuthClient();
+import { authClient } from '@/lib/auth/client';
 
 export default function LoginPage() {
   const router = useRouter();

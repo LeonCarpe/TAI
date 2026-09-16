@@ -4,10 +4,8 @@ import { auth } from '@/lib/auth/server';
 
 export async function POST(req: Request) {
   try {
-    const { data: session } = await auth.getSession({
-      fetchOptions: {
-        headers: req.headers
-      }
+    const session = await auth.api.getSession({
+      headers: req.headers
     });
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -55,10 +53,8 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
-    const { data: session } = await auth.getSession({
-      fetchOptions: {
-        headers: req.headers
-      }
+    const session = await auth.api.getSession({
+      headers: req.headers
     });
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
