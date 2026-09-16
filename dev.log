@@ -1,0 +1,15 @@
+
+> tai-app@0.1.0 dev
+> next dev
+
+▲ Next.js 16.3.4 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.31:3000
+- Environments: .env.local
+✓ Ready in 231ms
+⚠ Warning: Next.js ignored pnpm-workspace.yaml in /home/miguel because it is outside the current Git repository (/home/miguel/TAI/tai-app).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 372ms
+
+ GET /api/auth/sign-in/social 404 in 1255ms (next.js: 701ms, proxy.ts: 93ms, application-code: 461ms)
