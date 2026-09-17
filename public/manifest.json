@@ -1,23 +1,51 @@
 {
-  "name": "TAI Oposicion",
-  "short_name": "TAI Oposicion",
-  "description": "Plataforma de preparación para las oposiciones TAI.",
+  "name": "TAI Oposición",
+  "short_name": "TAI",
+  "description": "Plataforma gratuita para preparar la oposición TAI de la Administración General del Estado.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f2f2f7",
-  "theme_color": "#ffffff",
-  "orientation": "portrait",
+  "theme_color": "#f2f2f7",
+  "orientation": "portrait-primary",
+  "lang": "es-ES",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hacer un Test",
+      "url": "/examenes",
+      "description": "Iniciar un simulacro o test rápido"
+    },
+    {
+      "name": "Ver Temario",
+      "url": "/temario",
+      "description": "Consultar el temario completo"
     }
   ]
 }

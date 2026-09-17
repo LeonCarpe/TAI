@@ -27,16 +27,6 @@ export default function Navbar() {
   const [isInstallable, setIsInstallable] = useState(false);
 
   useEffect(() => {
-    // Unregister any existing service workers that might be causing caching issues
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((registrations) => {
-        for (let registration of registrations) {
-          registration.unregister();
-          console.log('Service Worker unregistered successfully');
-        }
-      }).catch((err) => console.log('SW unregistration error:', err));
-    }
-
     const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault();
       setDeferredPrompt(e);

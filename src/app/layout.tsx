@@ -5,13 +5,21 @@ import BottomNav from '@/components/BottomNav';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TAI Oposicion - Plataforma de Estudio Oposición TAI AGE 2026',
-  description: 'Plataforma interactiva de estudio, simuladores de examen, temario completo y tarjetas de repaso para el cuerpo de Técnicos Auxiliares de Informática de la Administración del Estado.',
-  keywords: ['TAI', 'Oposición TAI', 'AGE', 'Técnico Auxiliar de Informática', 'Test TAI', 'Temario TAI', 'Oposiciones Informática'],
+  title: {
+    default: 'TAI Oposición – Preparación Gratis AGE 2026',
+    template: '%s | TAI Oposición',
+  },
+  description: 'Plataforma gratuita e interactiva para preparar la oposición TAI (Técnico Auxiliar de Informática de la AGE). Temario completo, más de 1.500 preguntas de examen oficiales, simulacros con temporizador y flashcards.',
+  keywords: ['TAI', 'oposición TAI', 'AGE', 'Técnico Auxiliar de Informática', 'test TAI', 'temario TAI 2026', 'oposiciones informática gratis', 'simulacro TAI'],
   manifest: '/manifest.json',
+  metadataBase: new URL('https://www.taioposicion.com'),
+  alternates: {
+    canonical: '/',
+    languages: { 'es-ES': '/' },
+  },
   openGraph: {
-    title: 'TAI Oposición - Preparación AGE 2026',
-    description: 'La mejor plataforma para preparar tu oposición a Técnico Auxiliar de Informática del Estado. Test, temario y simulacros.',
+    title: 'TAI Oposición – Preparación Gratis AGE 2026',
+    description: 'La plataforma gratuita para preparar tu oposición TAI. Temario completo, +1.500 preguntas reales, simulacros oficiales y estadísticas de progreso.',
     url: 'https://www.taioposicion.com',
     siteName: 'TAI Oposición',
     images: [
@@ -19,22 +27,30 @@ export const metadata: Metadata = {
         url: '/icons/icon-512x512.png',
         width: 512,
         height: 512,
-        alt: 'TAI Oposición Logo',
+        alt: 'TAI Oposición – Preparación AGE',
       }
     ],
     locale: 'es_ES',
     type: 'website',
   },
   twitter: {
-    card: 'summary',
-    title: 'TAI Oposición - Preparación AGE',
-    description: 'Plataforma de preparación para las oposiciones TAI.',
+    card: 'summary_large_image',
+    title: 'TAI Oposición – Preparación Gratis AGE 2026',
+    description: 'Plataforma gratuita: temario completo, +1.500 preguntas reales y simulacros oficiales para la oposición TAI de la AGE.',
     images: ['/icons/icon-512x512.png'],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'TAI Oposicion',
+    title: 'TAI Oposición',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
   },
 };
 
@@ -42,7 +58,7 @@ export const viewport: Viewport = {
   themeColor: '#f2f2f7',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  maximumScale: 5,
   viewportFit: 'cover',
 };
 
@@ -53,6 +69,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="light">
+      <head>
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+      </head>
       <body className="bg-[#f2f2f7] text-[#1c1c1e] antialiased min-h-screen flex flex-col selection:bg-[#007aff] selection:text-white md:pb-0 pb-16">
         <Navbar />
 
@@ -61,11 +80,26 @@ export default function RootLayout({
         </main>
 
         <footer className="border-t border-black/[0.06] bg-white py-6 px-4 text-center text-xs text-zinc-500 mb-16 md:mb-0">
-          <p>© 2026 TAI Oposicion. Diseñado para la oposición a Técnico Auxiliar de Informática de la AGE.</p>
+          <p>© 2026 TAI Oposición · Plataforma gratuita para la preparación de Técnico Auxiliar de Informática de la AGE.</p>
         </footer>
-        
+
         <BottomNav />
         <Analytics />
+
+        {/* Service Worker Registration */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js')
+                    .then(function(reg) { console.log('SW registered:', reg.scope); })
+                    .catch(function(err) { console.log('SW registration failed:', err); });
+                });
+              }
+            `,
+          }}
+        />
       </body>
     </html>
   );
