@@ -32,30 +32,39 @@ export default function Home() {
   });
 
   useEffect(() => {
+    // Topics progress is still local (no auth required to read temario)
     const savedProgress = localStorage.getItem('tai_completed_topics');
-    const savedTests = localStorage.getItem('tai_test_history');
-    
     let completedCount = 0;
     if (savedProgress) {
-      completedCount = JSON.parse(savedProgress).length;
+      try {
+        completedCount = JSON.parse(savedProgress).length;
+      } catch {}
     }
-    
-    let testsCount = 0;
-    let avg = 0;
-    if (savedTests) {
-      const history = JSON.parse(savedTests);
-      testsCount = history.length;
-      if (testsCount > 0) {
-        const sum = history.reduce((acc: number, curr: any) => acc + curr.scorePercent, 0);
-        avg = Math.round(sum / testsCount);
-      }
-    }
+    setStats(prev => ({ ...prev, completedTopics: completedCount }));
 
-    setStats({
-      completedTopics: completedCount,
-      testsTaken: testsCount,
-      averageScore: avg,
-    });
+    // Test history: fetch from API (cloud-synced)
+    fetch('/api/tests/history')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data?.history && data.history.length > 0) {
+          const history = data.history;
+          const avg = Math.round(history.reduce((a: number, b: any) => a + b.scorePercent, 0) / history.length);
+          setStats(prev => ({ ...prev, testsTaken: history.length, averageScore: avg }));
+        }
+      })
+      .catch(() => {
+        // Fallback to localStorage for non-authenticated users
+        const savedTests = localStorage.getItem('tai_test_history');
+        if (savedTests) {
+          try {
+            const history = JSON.parse(savedTests);
+            if (history.length > 0) {
+              const avg = Math.round(history.reduce((a: number, b: any) => a + b.scorePercent, 0) / history.length);
+              setStats(prev => ({ ...prev, testsTaken: history.length, averageScore: avg }));
+            }
+          } catch {}
+        }
+      });
   }, []);
 
   const totalTopics = topicsData.length;

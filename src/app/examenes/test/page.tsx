@@ -46,6 +46,7 @@ function TestExecutionContent() {
   const [isFinished, setIsFinished] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isGridOpen, setIsGridOpen] = useState(false);
+  const [noQuestions, setNoQuestions] = useState(false);
   
   // Touch swipe state
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -85,18 +86,35 @@ function TestExecutionContent() {
       }
 
       const shuffled = filtered.sort(() => 0.5 - Math.random());
-      
+
       let selected: Question[] = [];
       if (mode === 'simulacro') {
         selected = shuffled.slice(0, 85);
       } else if (mode === 'random') {
         selected = shuffled.slice(0, 20);
+      } else if (mode === 'errors') {
+        // Use all error questions, no fallback
+        selected = shuffled;
       } else {
         selected = shuffled.slice(0, 40);
       }
 
+      // Handle empty questions
       if (selected.length === 0) {
+        if (mode === 'errors') {
+          // Don't fallback to random — show the empty state
+          setNoQuestions(true);
+          return;
+        }
         selected = questionsData.slice(0, 20);
+      }
+
+      // Set timer based on mode and number of questions
+      if (mode === 'simulacro') {
+        setTimeLeft(100 * 60); // 100 minutes official
+      } else {
+        // 2 minutes per question for all other modes
+        setTimeLeft(selected.length * 2 * 60);
       }
 
       setQuestions(selected);
@@ -219,10 +237,33 @@ function TestExecutionContent() {
     }
   };
 
+  if (noQuestions) {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-20 space-y-6 max-w-md mx-auto">
+        <div className="w-16 h-16 rounded-2xl bg-[#ffd60a]/10 flex items-center justify-center">
+          <CheckCircle2 className="w-8 h-8 text-[#ffd60a]" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-[#1c1c1e]">¡Sin errores pendientes!</h2>
+          <p className="text-sm text-zinc-500 leading-relaxed">
+            No tienes preguntas falladas sin resolver en tu cuaderno de errores. Sigue haciendo tests para llenar tu cuaderno.
+          </p>
+        </div>
+        <Link
+          href="/examenes"
+          className="px-6 py-3 rounded-xl bg-[#007aff] text-white text-sm font-bold hover:bg-[#0062cc] transition-colors"
+        >
+          Hacer un test nuevo
+        </Link>
+      </div>
+    );
+  }
+
   if (questions.length === 0) {
     return (
-      <div className="text-center py-20">
-        <p className="text-zinc-500">Cargando test...</p>
+      <div className="flex flex-col items-center justify-center text-center py-20 space-y-4">
+        <div className="w-8 h-8 border-2 border-[#007aff] border-t-transparent rounded-full animate-spin" />
+        <p className="text-zinc-500 text-sm">Cargando preguntas...</p>
       </div>
     );
   }
