@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
 import { neon } from '@neondatabase/serverless';
 import { auth } from '@/lib/auth/server';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
     const session = await auth.api.getSession({
-      headers: req.headers
+      headers: await headers()
     });
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -54,7 +57,7 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   try {
     const session = await auth.api.getSession({
-      headers: req.headers
+      headers: await headers()
     });
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
