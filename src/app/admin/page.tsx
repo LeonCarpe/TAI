@@ -17,6 +17,8 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<'users' | 'stats'>('users');
   const [users, setUsers] = useState<UserData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ users: 0, tests: 0, topics: 0 });
+  const [loadingStats, setLoadingStats] = useState(false);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -35,9 +37,27 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
+  const fetchStats = async () => {
+    setLoadingStats(true);
+    try {
+      const res = await fetch('/api/admin/stats');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.stats) {
+          setStats(data.stats);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+    }
+    setLoadingStats(false);
+  };
+
   useEffect(() => {
     if (activeTab === 'users') {
       fetchUsers();
+    } else if (activeTab === 'stats') {
+      fetchStats();
     }
   }, [activeTab]);
 
@@ -58,105 +78,109 @@ export default function AdminDashboard() {
   const handleImpersonate = async (userId: string) => {
     try {
       await authClient.admin.impersonateUser({ userId });
-      window.location.href = "/";
+      window.location.href = '/'; // Redirigir al inicio como ese usuario
     } catch (error) {
       console.error("Error impersonating:", error);
-      alert("Error al impersonar.");
+      alert("Error al intentar impersonar.");
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4 sm:px-6">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-[#007aff]/10 flex items-center justify-center">
-          <ShieldCheck className="w-6 h-6 text-[#007aff]" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight">
+    <div className="max-w-6xl mx-auto space-y-8 pb-20 md:pb-0">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/[0.06] pb-5">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-extrabold text-[#1c1c1e] tracking-tight flex items-center gap-3">
+            <ShieldCheck className="w-8 h-8 text-[#007aff]" />
             Panel de Administración
           </h1>
-          <p className="text-zinc-500">Gestión de usuarios y estadísticas de la plataforma.</p>
+          <p className="text-zinc-500 text-sm">Gestiona usuarios y monitoriza la actividad global.</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 mb-8 bg-black/[0.04] p-1.5 rounded-2xl w-fit">
+      <div className="flex items-center gap-2 border-b border-black/[0.06] pb-4 overflow-x-auto hide-scrollbar">
         <button
           onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-            activeTab === 'users' ? 'bg-white text-[#007aff] shadow-sm' : 'text-zinc-600 hover:text-[#1c1c1e]'
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
+            activeTab === 'users' 
+              ? 'bg-[#007aff] text-white' 
+              : 'bg-black/[0.04] text-zinc-600 hover:bg-black/[0.08] hover:text-[#1c1c1e]'
           }`}
         >
           <Users className="w-4 h-4" />
-          Usuarios
+          Usuarios Registrados
         </button>
         <button
           onClick={() => setActiveTab('stats')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-            activeTab === 'stats' ? 'bg-white text-[#007aff] shadow-sm' : 'text-zinc-600 hover:text-[#1c1c1e]'
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
+            activeTab === 'stats' 
+              ? 'bg-[#007aff] text-white' 
+              : 'bg-black/[0.04] text-zinc-600 hover:bg-black/[0.08] hover:text-[#1c1c1e]'
           }`}
         >
           <Activity className="w-4 h-4" />
-          Estadísticas
+          Métricas Globales
         </button>
       </div>
 
-      {/* Content */}
+      {/* Tab Content */}
       {activeTab === 'users' && (
-        <div className="system-card p-6 rounded-3xl overflow-hidden">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-[#1c1c1e]">Usuarios Registrados</h2>
+        <div className="system-card p-0 rounded-3xl overflow-hidden">
+          <div className="p-4 md:p-6 flex items-center justify-between border-b border-black/[0.06] bg-black/[0.02]">
+            <h2 className="text-xl font-bold text-[#1c1c1e]">Lista de Usuarios</h2>
             <button 
               onClick={fetchUsers}
-              className="p-2 rounded-xl bg-black/[0.04] text-zinc-600 hover:text-[#007aff] hover:bg-[#007aff]/10 transition-all"
+              disabled={loading}
+              className="p-2 bg-white rounded-full text-zinc-500 hover:text-black shadow-sm border border-black/[0.05] disabled:opacity-50"
             >
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
-
+          
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-zinc-500 uppercase bg-black/[0.02]">
+            <table className="w-full text-left text-sm whitespace-nowrap">
+              <thead className="bg-black/[0.02] text-zinc-500 uppercase font-semibold text-[11px] tracking-wider border-b border-black/[0.06]">
                 <tr>
-                  <th className="px-6 py-4 rounded-tl-xl font-semibold">Usuario</th>
-                  <th className="px-6 py-4 font-semibold">Email</th>
-                  <th className="px-6 py-4 font-semibold">Rol</th>
-                  <th className="px-6 py-4 font-semibold">Registro</th>
-                  <th className="px-6 py-4 font-semibold">Estado</th>
-                  <th className="px-6 py-4 rounded-tr-xl font-semibold text-right">Acciones</th>
+                  <th className="px-6 py-4">Usuario</th>
+                  <th className="px-6 py-4">Email</th>
+                  <th className="px-6 py-4">Rol</th>
+                  <th className="px-6 py-4">Registro</th>
+                  <th className="px-6 py-4">Estado</th>
+                  <th className="px-6 py-4">Acciones</th>
                 </tr>
               </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr key={user.id} className="border-b border-black/[0.04] hover:bg-black/[0.01]">
-                    <td className="px-6 py-4 font-medium text-[#1c1c1e]">{user.name}</td>
-                    <td className="px-6 py-4 text-zinc-500">{user.email}</td>
+              <tbody className="divide-y divide-black/[0.06]">
+                {users.map(user => (
+                  <tr key={user.id} className="hover:bg-black/[0.01] transition-colors">
+                    <td className="px-6 py-4 font-bold text-[#1c1c1e]">{user.name || 'Sin nombre'}</td>
+                    <td className="px-6 py-4 text-zinc-600">{user.email}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-md text-xs font-semibold ${
-                        user.role === 'admin' ? 'bg-[#007aff]/10 text-[#007aff]' : 'bg-black/[0.06] text-zinc-600'
+                      <span className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                        user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-black/[0.05] text-zinc-600'
                       }`}>
-                        {user.role}
+                        {user.role || 'user'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-zinc-500">
-                      {new Date(user.createdAt).toLocaleDateString()}
+                    <td className="px-6 py-4 text-zinc-500 text-xs">
+                      {new Date(user.createdAt).toLocaleDateString('es-ES')}
                     </td>
                     <td className="px-6 py-4">
                       {user.banned ? (
-                        <span className="flex items-center gap-1 text-[#ff3b30] text-xs font-semibold bg-[#ff3b30]/10 px-2 py-1 rounded-md w-fit">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-[#ff3b30] bg-[#ff3b30]/10 px-2.5 py-1 rounded-full w-fit">
                           <Ban className="w-3 h-3" /> Baneado
                         </span>
                       ) : (
-                        <span className="text-[#34c759] text-xs font-semibold bg-[#34c759]/10 px-2 py-1 rounded-md">
-                          Activo
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-[#34c759] bg-[#34c759]/10 px-2.5 py-1 rounded-full w-fit">
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#34c759]"></div> Activo
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleImpersonate(user.id)}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-black/[0.04] text-zinc-600 hover:bg-[#007aff] hover:text-white transition-all"
+                          className="px-3 py-1.5 text-xs font-semibold bg-black/[0.04] text-zinc-600 hover:text-black hover:bg-black/[0.08] rounded-lg transition-all"
                         >
                           Impersonar
                         </button>
@@ -187,21 +211,34 @@ export default function AdminDashboard() {
 
       {activeTab === 'stats' && (
         <div className="system-card p-6 rounded-3xl">
-          <h2 className="text-xl font-bold text-[#1c1c1e] mb-6">Estadísticas de la Plataforma</h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold text-[#1c1c1e]">Estadísticas de la Plataforma</h2>
+            <button 
+              onClick={fetchStats}
+              disabled={loadingStats}
+              className="p-2 bg-white rounded-full text-zinc-500 hover:text-black shadow-sm border border-black/[0.05] disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${loadingStats ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="bg-black/[0.02] border border-black/[0.04] p-6 rounded-2xl">
               <p className="text-sm text-zinc-500 font-medium mb-1">Usuarios Totales</p>
-              <p className="text-3xl font-extrabold text-[#1c1c1e]">{users.length}</p>
+              <p className="text-3xl font-extrabold text-[#1c1c1e]">
+                {loadingStats ? '...' : stats.users}
+              </p>
             </div>
             <div className="bg-black/[0.02] border border-black/[0.04] p-6 rounded-2xl">
               <p className="text-sm text-zinc-500 font-medium mb-1">Tests Realizados</p>
-              <p className="text-3xl font-extrabold text-[#1c1c1e]">--</p>
-              <p className="text-xs text-zinc-400 mt-2">Disponible próximamente</p>
+              <p className="text-3xl font-extrabold text-[#1c1c1e]">
+                {loadingStats ? '...' : stats.tests}
+              </p>
+              <p className="text-xs text-[#007aff] mt-2 font-semibold">Total histórico</p>
             </div>
-            <div className="bg-black/[0.02] border border-black/[0.04] p-6 rounded-2xl">
+            <div className="bg-black/[0.02] border border-black/[0.04] p-6 rounded-2xl opacity-50">
               <p className="text-sm text-zinc-500 font-medium mb-1">Temas Completados</p>
               <p className="text-3xl font-extrabold text-[#1c1c1e]">--</p>
-              <p className="text-xs text-zinc-400 mt-2">Disponible próximamente</p>
+              <p className="text-xs text-zinc-400 mt-2">Dato guardado en local</p>
             </div>
           </div>
         </div>
