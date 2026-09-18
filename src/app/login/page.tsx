@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth/client';
 import {
   BookOpen,
@@ -45,8 +46,10 @@ const features = [
   },
 ];
 
-export default function LoginPage() {
+function LoginPageContent() {
+
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session } = authClient.useSession();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +64,21 @@ export default function LoginPage() {
       router.push('/');
     }
   }, [session, router]);
+
+  // Handle OAuth error redirects from better-auth (e.g. ?error=login_failed)
+  useEffect(() => {
+    const urlError = searchParams.get('error');
+    if (urlError) {
+      const errorMessages: Record<string, string> = {
+        'login_failed': 'El inicio de sesión con Google ha fallado. Inténtalo de nuevo.',
+        'oauth_error': 'Error en la autorización de Google. Vuelve a intentarlo.',
+        'unauthorized': 'No tienes permiso para acceder.',
+        'account_not_linked': 'Esta cuenta de Google ya está vinculada a otro usuario.',
+      };
+      setError(errorMessages[urlError] || `Error de autenticación: ${urlError}`);
+    }
+  }, [searchParams]);
+
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -300,3 +318,16 @@ export default function LoginPage() {
     </div>
   );
 }
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[90vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#007aff] border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
