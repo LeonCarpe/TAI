@@ -1,16 +1,10 @@
 import { auth } from '@/lib/auth/server';
-import { NextRequest } from 'next/server';
+import { toNextJsHandler } from 'better-auth/next-js';
 
-export const GET = auth.handler;
-export const POST = auth.handler;
+// Force Node.js runtime - needed for pg (postgres) which doesn't work on Edge
+export const runtime = 'nodejs';
 
-export async function OPTIONS(req: NextRequest) {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    },
-  });
-}
+const handlers = toNextJsHandler(auth);
+
+export const GET = handlers.GET;
+export const POST = handlers.POST;
