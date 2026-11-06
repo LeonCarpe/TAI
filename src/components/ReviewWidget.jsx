@@ -45,12 +45,12 @@ export default function ReviewWidget() {
       if (!response.ok) throw new Error('Submit failed');
 
       setSuccess(true);
-      setRating(5);
+      setRating(0);
       setComment('');
       setTimeout(() => {
         setSuccess(false);
         setState('closed');
-      }, 2000);
+      }, 3000);
     } catch (err) {
       console.error(err);
     } finally {
