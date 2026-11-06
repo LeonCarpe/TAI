@@ -75,7 +75,7 @@ export default function ReviewWidget() {
         {/* Closed state - arrow only */}
         {state === 'closed' && (
           <div className="p-2 flex items-center justify-center min-h-[120px]">
-            <ChevronLeft className="w-6 h-6 text-[#007aff]" />
+            <ChevronLeft className="w-12 h-12 text-[#007aff]" />
           </div>
         )}
 
