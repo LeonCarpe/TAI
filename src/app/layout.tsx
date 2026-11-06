@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import Navbar from '@/components/Navbar';
+import DonationBanner from '@/components/DonationBanner';
 import BottomNav from '@/components/BottomNav';
 import './globals.css';
 
@@ -74,6 +75,7 @@ export default function RootLayout({
       </head>
       <body className="bg-[#f2f2f7] text-[#1c1c1e] antialiased min-h-screen flex flex-col selection:bg-[#007aff] selection:text-white md:pb-0 pb-16">
         <Navbar />
+        <DonationBanner />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 lg:px-8 py-6">
           {children}
