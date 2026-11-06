@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     const chatId = process.env.TELEGRAM_CHAT_ID;
     if (botToken && chatId) {
       const stars = '⭐'.repeat(rating);
-      const text = `Nueva reseña 🎉\n${stars}\n${comment ? `"${comment}"` : '(sin comentario)'}`;
+      const text = `Nueva reseña de TAI Oposición 🎉\n${stars}\n${comment ? `"${comment}"` : '(sin comentario)'}`;
       fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
