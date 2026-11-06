@@ -1,14 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Star, Send } from 'lucide-react';
 
 export default function ReviewWidget() {
   const [state, setState] = useState('closed'); // closed | expanded | fullOpen
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const timerRef = useRef(null);
+
+  const handleMouseLeave = () => {
+    if (state === 'expanded') {
+      timerRef.current = setTimeout(() => {
+        setState('closed');
+        setRating(0);
+        setComment('');
+      }, 3000);
+    }
+  };
+
+  const handleMouseEnter = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (state === 'closed') {
+      setState('expanded');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,8 +61,8 @@ export default function ReviewWidget() {
   return (
     <div
       className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-none"
-      onMouseEnter={() => state === 'closed' && setState('expanded')}
-      onMouseLeave={() => state === 'expanded' && setState('closed')}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       {/* Card - translates to show/hide */}
       <div
@@ -117,9 +138,9 @@ export default function ReviewWidget() {
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || rating === 0}
                   className={`w-full py-2 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
-                    loading
+                    loading || rating === 0
                       ? 'bg-gray-400 cursor-not-allowed'
                       : 'bg-[#007aff] hover:bg-[#0062cc]'
                   }`}
