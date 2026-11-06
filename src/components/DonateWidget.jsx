@@ -1,9 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { loadStripe } from '@stripe/js';
+import { useState, useEffect } from 'react';
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 const presets = [10, 20, 30];
 
 export default function DonateWidget() {
@@ -30,10 +28,10 @@ export default function DonateWidget() {
       }
 
       const { sessionId } = await response.json();
-      const stripe = await stripePromise;
 
-      if (!stripe) throw new Error('Stripe not initialized');
+      if (!window.Stripe) throw new Error('Stripe not initialized');
 
+      const stripe = window.Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
       const result = await stripe.redirectToCheckout({ sessionId });
 
       if (result.error) {
@@ -45,6 +43,15 @@ export default function DonateWidget() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Load Stripe.js from CDN
+    const script = document.createElement('script');
+    script.src = 'https://js.stripe.com/v3/';
+    script.async = true;
+    document.body.appendChild(script);
+    return () => document.body.removeChild(script);
+  }, []);
 
   return (
     <div className="space-y-4 p-6 bg-white rounded-lg shadow-md">
