@@ -60,7 +60,7 @@ export default function ReviewWidget() {
 
   return (
     <div
-      className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-none"
+      className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-auto"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
