@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import Navbar from '@/components/Navbar';
 import DonationBanner from '@/components/DonationBanner';
+import ReviewWidget from '@/components/ReviewWidget';
 import BottomNav from '@/components/BottomNav';
 import './globals.css';
 
@@ -86,6 +87,7 @@ export default function RootLayout({
         </footer>
 
         <BottomNav />
+        <ReviewWidget />
         <Analytics />
 
         {/* Service Worker Registration */}
