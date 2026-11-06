@@ -10,16 +10,6 @@ export default function ReviewWidget() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Auto-expand on mobile touch
-  useEffect(() => {
-    const handleTouchStart = () => {
-      if (window.innerWidth < 768) {
-        setOpen(true);
-      }
-    };
-    window.addEventListener('touchstart', handleTouchStart);
-    return () => window.removeEventListener('touchstart', handleTouchStart);
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
