@@ -56,10 +56,11 @@ export default function Navbar() {
     { href: '/esquemas', label: 'Esquemas', icon: Layers },
     { href: '/flashcards', label: 'Flashcards', icon: Sparkles },
     { href: '/estadisticas', label: 'Métricas', icon: BarChart3 },
-    { 
-      href: session ? '/perfil' : '/login', 
-      label: session?.user?.name ? session.user.name : (session ? 'Perfil' : 'Acceder'), 
-      icon: User 
+    { href: '/donate', label: 'Donar', icon: GraduationCap },
+    {
+      href: session ? '/perfil' : '/login',
+      label: session?.user?.name ? session.user.name : (session ? 'Perfil' : 'Acceder'),
+      icon: User
     },
   ];
 
