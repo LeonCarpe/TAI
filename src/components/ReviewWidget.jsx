@@ -64,7 +64,7 @@ export default function ReviewWidget() {
       <div
         className={`pointer-events-auto transition-all duration-300 overflow-hidden bg-white rounded-l-2xl shadow-2xl border border-black/[0.08] ${
           state === 'closed'
-            ? 'w-80 translate-x-96'
+            ? 'w-80 translate-x-[304px]'
             : state === 'expanded'
               ? 'w-80 translate-x-0'
               : 'w-96 translate-x-0'
