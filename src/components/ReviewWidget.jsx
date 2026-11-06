@@ -13,11 +13,12 @@ export default function ReviewWidget() {
 
   const handleMouseLeave = () => {
     if (state === 'expanded' || state === 'fullOpen') {
+      const delay = state === 'fullOpen' ? 3000 : 0;
       timerRef.current = setTimeout(() => {
         setState('closed');
         setRating(0);
         setComment('');
-      }, 3000);
+      }, delay);
     }
   };
 
@@ -62,26 +63,23 @@ export default function ReviewWidget() {
     <div className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-none">
       {/* Card - translates to show/hide */}
       <div
-        className={`pointer-events-auto transition-all duration-300 overflow-hidden bg-white rounded-l-2xl shadow-2xl border border-black/[0.08] ${
+        className={`pointer-events-auto transition-all duration-300 overflow-hidden rounded-l-2xl ${
           state === 'closed'
-            ? 'w-80 translate-x-[304px]'
-            : state === 'expanded'
-              ? 'w-80 translate-x-0'
-              : 'w-96 translate-x-0'
+            ? 'w-80 translate-x-[288px] bg-transparent border-transparent'
+            : `${state === 'expanded' ? 'w-80' : 'w-96'} translate-x-0 bg-white shadow-2xl border border-black/[0.08]`
         }`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {/* Closed state - arrow only */}
-        {state === 'closed' && (
-          <div className="p-2 flex items-center justify-center min-h-[120px]">
-            <ChevronLeft className="w-12 h-12 text-[#007aff]" />
-          </div>
-        )}
-
-        {/* Expanded state */}
-        {state === 'expanded' && (
-          <div className="p-4 flex flex-col items-center justify-center gap-3 min-h-[120px]">
+        {/* Closed/Expanded state */}
+        {(state === 'closed' || state === 'expanded') && (
+          <div className="p-4 flex flex-col items-center justify-center gap-3 min-h-[120px] relative">
+            {state === 'closed' && (
+              <ChevronLeft
+                className="absolute left-0 w-8 h-8 text-[#007aff]"
+                style={{ animation: 'bounce-horizontal 1s infinite' }}
+              />
+            )}
             <h3 className="font-bold text-[#1c1c1e] text-center text-sm">Dejar una reseña</h3>
             <button
               onClick={() => setState('fullOpen')}

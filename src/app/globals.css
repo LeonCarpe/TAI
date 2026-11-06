@@ -49,6 +49,11 @@ body {
   transform: scale(0.985);
 }
 
+@keyframes bounce-horizontal {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
 /* System Accent Buttons & Controls */
 .btn-primary {
   background-color: #007aff;
