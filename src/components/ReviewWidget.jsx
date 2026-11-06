@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, X, Send, ChevronLeft } from 'lucide-react';
+import { Star, Send, ChevronLeft } from 'lucide-react';
 
 export default function ReviewWidget() {
-  const [open, setOpen] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,8 @@ export default function ReviewWidget() {
       setComment('');
       setTimeout(() => {
         setSuccess(false);
+        setModalOpen(false);
+        setCardOpen(false);
       }, 2000);
     } catch (err) {
       console.error(err);
@@ -37,102 +40,111 @@ export default function ReviewWidget() {
   };
 
   return (
-    <div className="fixed bottom-0 right-0 z-40 flex items-end h-screen pointer-events-none">
-      {/* Card + Handle wrapper - translates to show/hide card while keeping handle visible */}
+    <>
+      {/* Card + Handle wrapper */}
       <div
-        className={`flex items-end h-full pointer-events-auto transition-all duration-300 ease-out ${
-          open ? 'translate-x-0' : 'translate-x-[calc(100%-48px)]'
-        }`}
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        className={`fixed bottom-0 right-0 z-40 flex items-end h-screen pointer-events-none`}
       >
-        {/* Card */}
-        <div className="bg-white rounded-l-xl shadow-2xl p-6 w-80 border border-black/[0.08]">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-bold text-[#1c1c1e]">Tu opinión nos importa</h3>
+        <div
+          className={`flex items-end h-full pointer-events-auto transition-all duration-300 ease-out ${
+            cardOpen ? 'translate-x-0' : 'translate-x-[calc(100%-16px)]'
+          }`}
+          onMouseEnter={() => setCardOpen(true)}
+          onMouseLeave={() => {
+            if (!modalOpen) setCardOpen(false);
+          }}
+        >
+          {/* Card */}
+          <div className="bg-white shadow-2xl w-80 border border-black/[0.08] flex flex-col items-center justify-center p-6 gap-4">
+            <h3 className="font-bold text-[#1c1c1e] text-center">Dejar una reseña</h3>
             <button
-              onClick={() => setOpen(false)}
-              className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Cerrar"
+              onClick={() => setModalOpen(true)}
+              className="bg-[#007aff] hover:bg-[#0062cc] text-white px-6 py-2 rounded-lg font-semibold transition-all"
             >
-              <X className="w-4 h-4 text-zinc-500" />
+              Reseña
             </button>
           </div>
 
-          {success ? (
-            <div className="text-center py-6">
-              <div className="text-4xl mb-2">✅</div>
-              <p className="text-sm text-zinc-600">¡Gracias por tu reseña!</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-zinc-700 block mb-2">
-                  Calificación
-                </label>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      className="transition-transform hover:scale-110"
-                    >
-                      <Star
-                        className={`w-6 h-6 ${
-                          star <= rating
-                            ? 'fill-[#007aff] text-[#007aff]'
-                            : 'text-zinc-300'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-zinc-700 block mb-2">
-                  Comentario (opcional)
-                </label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Cuéntanos qué te parece..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007aff] resize-none"
-                  rows="3"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className={`w-full py-2 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
-                  loading
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-[#007aff] hover:bg-[#0062cc]'
-                }`}
-              >
-                <Send className="w-4 h-4" />
-                {loading ? 'Enviando...' : 'Enviar'}
-              </button>
-            </form>
-          )}
+          {/* Handle - 16px wide */}
+          <div className="bg-[#007aff] hover:bg-[#0062cc] w-4 h-full shadow-lg flex items-center justify-center cursor-pointer transition-all">
+            <div className="w-0.5 h-12 bg-white/30 rounded-full"></div>
+          </div>
         </div>
-
-        {/* Handle/Tirador - always visible */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="bg-[#007aff] hover:bg-[#0062cc] text-white p-3 rounded-l-lg shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer flex-shrink-0"
-          aria-label="¡Déjanos una reseña!"
-          aria-expanded={open}
-        >
-          <ChevronLeft
-            className={`w-5 h-5 transition-transform ${
-              open ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
       </div>
-    </div>
+
+      {/* Modal - overlay + form */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl p-8 w-96 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-2xl font-bold text-[#1c1c1e] mb-6">Tu opinión nos importa</h2>
+
+            {success ? (
+              <div className="text-center py-8">
+                <div className="text-5xl mb-3">✅</div>
+                <p className="text-sm text-zinc-600">¡Gracias por tu reseña!</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="text-sm font-semibold text-zinc-700 block mb-3">
+                    Calificación
+                  </label>
+                  <div className="flex gap-3">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        className="transition-transform hover:scale-125"
+                      >
+                        <Star
+                          className={`w-8 h-8 ${
+                            star <= rating
+                              ? 'fill-[#007aff] text-[#007aff]'
+                              : 'text-zinc-300'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-zinc-700 block mb-3">
+                    Comentario (opcional)
+                  </label>
+                  <textarea
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="Cuéntanos qué te parece..."
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007aff] resize-none"
+                    rows="4"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`w-full py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2 transition-all ${
+                    loading
+                      ? 'bg-gray-400 cursor-not-allowed'
+                      : 'bg-[#007aff] hover:bg-[#0062cc]'
+                  }`}
+                >
+                  <Send className="w-4 h-4" />
+                  {loading ? 'Enviando...' : 'Enviar'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
