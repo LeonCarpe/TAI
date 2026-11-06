@@ -59,11 +59,7 @@ export default function ReviewWidget() {
   };
 
   return (
-    <div
-      className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-auto"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <div className="fixed bottom-[7%] right-0 z-40 flex flex-col pointer-events-none">
       {/* Card - translates to show/hide */}
       <div
         className={`pointer-events-auto transition-all duration-300 overflow-hidden bg-white rounded-l-2xl shadow-2xl border border-black/[0.08] ${
@@ -73,6 +69,8 @@ export default function ReviewWidget() {
               ? 'w-80 translate-x-0'
               : 'w-96 translate-x-0'
         }`}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         {/* Closed / Expanded state */}
         {(state === 'closed' || state === 'expanded') && (
