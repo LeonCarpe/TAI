@@ -43,6 +43,8 @@ export default function ReviewWidget() {
         className={`flex items-end h-full pointer-events-auto transition-all duration-300 ease-out ${
           open ? 'translate-x-0' : 'translate-x-[calc(100%-48px)]'
         }`}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
       >
         {/* Card */}
         <div className="bg-white rounded-l-xl shadow-2xl p-6 w-80 border border-black/[0.08]">
@@ -120,8 +122,6 @@ export default function ReviewWidget() {
         {/* Handle/Tirador - always visible */}
         <button
           onClick={() => setOpen(!open)}
-          onMouseEnter={() => setOpen(true)}
-          onMouseLeave={() => setOpen(false)}
           className="bg-[#007aff] hover:bg-[#0062cc] text-white p-3 rounded-l-lg shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer flex-shrink-0"
           aria-label="¡Déjanos una reseña!"
           aria-expanded={open}
