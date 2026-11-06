@@ -1,15 +1,22 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Star, Send, ChevronLeft } from 'lucide-react';
 
 export default function ReviewWidget() {
+  const [mounted, setMounted] = useState(false);
   const [state, setState] = useState('closed'); // closed | expanded | fullOpen
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const timerRef = useRef(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   const handleMouseLeave = () => {
     if (state === 'expanded' || state === 'fullOpen') {
