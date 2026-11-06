@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import Navbar from '@/components/Navbar';
 import DonationBanner from '@/components/DonationBanner';
@@ -90,8 +91,9 @@ export default function RootLayout({
         <ReviewWidget />
         <Analytics />
 
-        {/* Service Worker Registration */}
-        <script
+        <Script
+          id="sw-register"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
