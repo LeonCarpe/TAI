@@ -12,7 +12,7 @@ export default function ReviewWidget() {
   const timerRef = useRef(null);
 
   const handleMouseLeave = () => {
-    if (state === 'expanded') {
+    if (state === 'expanded' || state === 'fullOpen') {
       timerRef.current = setTimeout(() => {
         setState('closed');
         setRating(0);
