@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Star, Send } from 'lucide-react';
+import { Star, Send, ChevronLeft } from 'lucide-react';
 
 export default function ReviewWidget() {
   const [state, setState] = useState('closed'); // closed | expanded | fullOpen
@@ -72,8 +72,15 @@ export default function ReviewWidget() {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {/* Closed / Expanded state */}
-        {(state === 'closed' || state === 'expanded') && (
+        {/* Closed state - arrow only */}
+        {state === 'closed' && (
+          <div className="p-2 flex items-center justify-center h-full">
+            <ChevronLeft className="w-6 h-6 text-[#007aff]" />
+          </div>
+        )}
+
+        {/* Expanded state */}
+        {state === 'expanded' && (
           <div className="p-4 flex flex-col items-center justify-center gap-3 min-h-[120px]">
             <h3 className="font-bold text-[#1c1c1e] text-center text-sm">Dejar una reseña</h3>
             <button
