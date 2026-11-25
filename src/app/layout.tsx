@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Analytics } from '@vercel/analytics/next';
+import AnalyticsGate from '@/components/AnalyticsGate';
 import Navbar from '@/components/Navbar';
 import DonationBanner from '@/components/DonationBanner';
 import ReviewWidget from '@/components/ReviewWidget';
 import BottomNav from '@/components/BottomNav';
+import CookieBanner from '@/components/CookieBanner';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -85,11 +86,16 @@ export default function RootLayout({
 
         <footer className="border-t border-black/[0.06] bg-white py-6 px-4 text-center text-xs text-zinc-500 mb-16 md:mb-0">
           <p>© 2026 TAI Oposición · Plataforma gratuita para la preparación de Técnico Auxiliar de Informática de la AGE.</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-4">
+            <a href="/privacidad" className="text-[#007aff] hover:underline">Privacidad</a>
+            <a href="/terminos" className="text-[#007aff] hover:underline">Términos</a>
+          </div>
         </footer>
 
         <BottomNav />
         <ReviewWidget />
-        <Analytics />
+        <CookieBanner />
+        <AnalyticsGate />
 
         <Script
           id="sw-register"
