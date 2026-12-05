@@ -1,8 +1,8 @@
 import fs from 'fs';
 import { neon } from '@neondatabase/serverless';
 
-const dbUrl = 'postgresql://neondb_owner:REDACTED@ep-blue-frost-aemrsx8m.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
-const sql = neon(dbUrl);
+if (!process.env.DATABASE_URL) throw new Error('No DB URL');
+const sql = neon(process.env.DATABASE_URL);
 
 async function runMigration() {
   try {
